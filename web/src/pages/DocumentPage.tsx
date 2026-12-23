@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import { api } from "../api";
@@ -10,7 +10,7 @@ import { typeLabel } from "./LibraryPage";
 
 function InvoiceBlock({ invoice }: { invoice: InvoiceDetail }) {
   return (
-    <section aria-labelledby="invoice-heading" className="panel block">
+    <section aria-labelledby="invoice-heading" className="invoice-block">
       <h2 id="invoice-heading">Invoice</h2>
       <p className="meta-line">
         <Tag value={invoice.status} tone={invoice.status === "approved" ? "good" : "warn"} />
@@ -91,6 +91,16 @@ function InvoiceBlock({ invoice }: { invoice: InvoiceDetail }) {
   );
 }
 
+/** Highlights line by line, so blank lines are not marked. */
+function Highlighted({ text }: { text: string }) {
+  return text.split("\n").map((line, index) => (
+    <Fragment key={index}>
+      {index > 0 ? "\n" : ""}
+      {line.trim() ? <mark>{line}</mark> : line}
+    </Fragment>
+  ));
+}
+
 function DocumentBody({ doc }: { doc: DocumentDetail }) {
   const { hash } = useLocation();
   // A citation links to its section. Scroll this window only: scrollIntoView would also move a
@@ -103,7 +113,7 @@ function DocumentBody({ doc }: { doc: DocumentDetail }) {
   }, [hash]);
 
   return (
-    <>
+    <div className="reading">
       <p className="crumbs">
         <Link to="/library">Back to the library</Link>
       </p>
@@ -116,36 +126,6 @@ function DocumentBody({ doc }: { doc: DocumentDetail }) {
         </Notice>
       ) : null}
 
-      <dl className="panel facts">
-        <div>
-          <dt>Type</dt>
-          <dd>{typeLabel(doc.doc_type)}</dd>
-        </div>
-        <div>
-          <dt>Classified by</dt>
-          <dd>{humanize(doc.classification_source)}</dd>
-        </div>
-        <div>
-          <dt>File</dt>
-          <dd>
-            {doc.filename} ({doc.content_type}, {Math.ceil(doc.size_bytes / 1024)} KB
-            {doc.page_count ? `, ${doc.page_count} pages` : ""})
-          </dd>
-        </div>
-        <div>
-          <dt>Added</dt>
-          <dd>{formatDateTime(doc.created_at)}</dd>
-        </div>
-        <div>
-          <dt>Synthetic sample</dt>
-          <dd>{doc.is_synthetic ? "Yes: fictional business" : "No"}</dd>
-        </div>
-        <div>
-          <dt>Review items</dt>
-          <dd>{doc.review_item_ids.length > 0 ? doc.review_item_ids.join(", ") : "None"}</dd>
-        </div>
-      </dl>
-
       {doc.invoice ? <InvoiceBlock invoice={doc.invoice} /> : null}
 
       <section aria-labelledby="sections-heading">
@@ -153,12 +133,12 @@ function DocumentBody({ doc }: { doc: DocumentDetail }) {
           Text, section by section
         </h2>
         {doc.chunks.length === 0 ? <p>No text was extracted from this document.</p> : null}
-        <ol className="chunks">
+        <ol className="chunks sheet">
           {doc.chunks.map((chunk) => (
             <li
               key={chunk.id}
               id={`chunk-${chunk.id}`}
-              className={hash === `#chunk-${chunk.id}` ? "panel cited" : "panel"}
+              className={hash === `#chunk-${chunk.id}` ? "cited" : undefined}
             >
               <h3>
                 {chunk.section_title ?? `Section ${chunk.ordinal + 1}`}{" "}
@@ -171,12 +151,49 @@ function DocumentBody({ doc }: { doc: DocumentDetail }) {
                   {chunk.injection_signals.map(humanize).join(", ")}
                 </p>
               ) : null}
-              <p className="chunk-text">{chunk.text}</p>
+              <p className="chunk-text">
+                {hash === `#chunk-${chunk.id}` ? <Highlighted text={chunk.text} /> : chunk.text}
+              </p>
             </li>
           ))}
         </ol>
       </section>
-    </>
+
+      <section aria-labelledby="filing-heading">
+        <h2 id="filing-heading" className="section-title">
+          Filing details
+        </h2>
+        <dl className="facts">
+          <div>
+            <dt>Type</dt>
+            <dd>{typeLabel(doc.doc_type)}</dd>
+          </div>
+          <div>
+            <dt>Classified by</dt>
+            <dd>{humanize(doc.classification_source)}</dd>
+          </div>
+          <div>
+            <dt>File</dt>
+            <dd>
+              {doc.filename} ({doc.content_type}, {Math.ceil(doc.size_bytes / 1024)} KB
+              {doc.page_count ? `, ${doc.page_count} pages` : ""})
+            </dd>
+          </div>
+          <div>
+            <dt>Added</dt>
+            <dd>{formatDateTime(doc.created_at)}</dd>
+          </div>
+          <div>
+            <dt>Synthetic sample</dt>
+            <dd>{doc.is_synthetic ? "Yes: fictional business" : "No"}</dd>
+          </div>
+          <div>
+            <dt>Review items</dt>
+            <dd>{doc.review_item_ids.length > 0 ? doc.review_item_ids.join(", ") : "None"}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
   );
 }
 

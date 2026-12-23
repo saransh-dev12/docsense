@@ -54,8 +54,8 @@ export function InvoicesPage() {
   return (
     <>
       <PageHead title="Invoices">
-        Extracted from the supplier invoices in the library and checked against their own arithmetic.
-        Totals are grouped by currency, so different currencies are never added together.
+        Extracted from supplier invoices and checked against their own arithmetic. Currencies are
+        never added together.
       </PageHead>
 
       <form className="toolbar" onSubmit={apply} aria-label="Invoice filters">
@@ -100,7 +100,7 @@ export function InvoicesPage() {
       {state.status === "error" ? <ErrorNotice message={state.message} onRetry={reload} /> : null}
       {state.status === "ready" ? (
         <>
-          <section aria-labelledby="totals-heading" className="panel totals">
+          <section aria-labelledby="totals-heading" className="totals">
             <h2 id="totals-heading" className="visually-hidden">
               Totals
             </h2>
@@ -141,7 +141,7 @@ export function InvoicesPage() {
                 Loosen a filter and apply again.
               </EmptyState>
             ) : (
-              <div className="panel table-panel">
+              <div className="table-panel">
                 <table className="stacking invoices">
                   <caption className="visually-hidden">Invoices matching the filters</caption>
                   <thead>

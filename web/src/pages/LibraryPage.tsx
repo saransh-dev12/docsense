@@ -57,8 +57,7 @@ export function LibraryPage() {
   return (
     <>
       <PageHead title="Library">
-        Every document the assistant can read. It is all public demo data; uploads and review actions
-        need the admin token.
+        Everything DocSense can cite. Public demo data.
       </PageHead>
 
       <form role="search" className="toolbar" onSubmit={applyFilters}>
@@ -95,16 +94,13 @@ export function LibraryPage() {
         </EmptyState>
       ) : null}
       {state.status === "ready" && state.data.items.length > 0 ? (
-        <div className="panel table-panel">
+        <div className="table-panel">
           <table className="stacking docs">
             <caption className="visually-hidden">Documents, one row each</caption>
             <thead>
               <tr>
                 <th scope="col">Title</th>
                 <th scope="col">Type</th>
-                <th scope="col" className="optional">
-                  Classified by
-                </th>
                 <th scope="col">Invoice status</th>
                 <th scope="col" className="num optional">
                   Sections
@@ -119,9 +115,6 @@ export function LibraryPage() {
                     <Link to={`/documents/${item.id}`}>{item.title}</Link>
                   </th>
                   <td data-label="Type">{typeLabel(item.doc_type)}</td>
-                  <td data-label="Classified by" className="muted optional">
-                    {humanize(item.classification_source)}
-                  </td>
                   <td data-label="Invoice" className={item.invoice_status ? undefined : "phone-hide"}>
                     {item.invoice_status ? (
                       <Tag
@@ -129,17 +122,20 @@ export function LibraryPage() {
                         tone={item.invoice_status === "approved" ? "good" : "warn"}
                       />
                     ) : (
-                      <span className="muted">Not an invoice</span>
+                      <span className="muted">
+                        <span aria-hidden="true">–</span>
+                        <span className="visually-hidden">Not an invoice</span>
+                      </span>
                     )}
                   </td>
                   <td data-label="Sections" className="num optional">
                     {item.chunk_count}
                   </td>
-                  <td data-label="Notes" className={item.injection_flagged ? undefined : "phone-hide"}>
+                  <td data-label="Notes" className={item.injection_flagged || !item.is_synthetic ? undefined : "phone-hide"}>
                     {item.injection_flagged ? (
                       <Tag value="possible prompt injection" tone="bad" />
                     ) : (
-                      <span className="muted">{item.is_synthetic ? "Synthetic sample" : "Uploaded"}</span>
+                      <span className="muted">{item.is_synthetic ? "" : "Uploaded"}</span>
                     )}
                   </td>
                 </tr>

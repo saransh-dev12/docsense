@@ -203,8 +203,7 @@ export function ReviewPage() {
           </div>
         }
       >
-        Invoices the extractor would not approve on its own, with the reasons. A person approves the
-        proposal or corrects the fields.
+        Invoices the extractor would not approve on its own, and why.
       </PageHead>
 
       {!signedIn ? (
@@ -226,7 +225,7 @@ export function ReviewPage() {
           <p className="status-line">
             {state.data.total} {state.data.total === 1 ? "item" : "items"}
           </p>
-          <ul className="panel review-list">
+          <ul className="review-list">
             {state.data.items.map((item) => (
               <ReviewCard key={item.id} item={item} canAct={signedIn} onDone={done} />
             ))}

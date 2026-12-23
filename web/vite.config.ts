@@ -11,5 +11,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     sourcemap: false,
+    // The CSP has no data: source for fonts, so no asset may be inlined.
+    assetsInlineLimit: 0,
   },
 });

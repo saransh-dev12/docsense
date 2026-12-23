@@ -20,7 +20,7 @@ export function Loading({
 }) {
   const rows = { table: 8, cards: 4, answer: 4 }[shape];
   return (
-    <div className={`panel skeleton skeleton-${shape}`} role="status">
+    <div className={`skeleton skeleton-${shape}`} role="status">
       <p className="skeleton-label">{label}…</p>
       {Array.from({ length: rows }, (_, index) => (
         <span key={index} className="bone" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function PageHead({
   return (
     <header className="page-head">
       <div>
-        <h1 className="metal">{title}</h1>
+        <h1>{title}</h1>
         {children ? <p className="lede">{children}</p> : null}
       </div>
       {aside ? <div className="page-head-aside">{aside}</div> : null}
@@ -144,11 +144,13 @@ export function Field({
   );
 }
 
+/** A sheet of paper with one line marked: the cited passage. */
 export function LogoMark() {
   return (
     <svg className="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <rect x="4" y="2.5" width="16" height="19" rx="4" />
-      <path d="M8 8h8M8 12h8M8 16h4" />
+      <path className="logo-sheet" d="M5 2.5h10l4 4v15H5z" />
+      <path className="logo-highlight" d="M7.5 11h9v3.4h-9z" />
+      <path className="logo-lines" d="M8 8h6M8 12.7h8M8 17.4h5" />
     </svg>
   );
 }

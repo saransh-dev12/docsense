@@ -72,9 +72,8 @@ export function TracesPage() {
   return (
     <>
       <PageHead title="Traces">
-        Every model call is recorded: the model and prompt version, the tokens and cost the provider
-        reported, the time it took and what happened to the answer. Question and answer text is shown
-        only to a signed-in admin.
+        Every model call: model, prompt version, tokens, cost, time and outcome. Question and answer
+        text is shown only to a signed-in admin.
       </PageHead>
 
       <form className="toolbar" onSubmit={apply} aria-label="Trace filters">
@@ -108,7 +107,7 @@ export function TracesPage() {
         </EmptyState>
       ) : null}
       {state.status === "ready" && state.data.items.length > 0 ? (
-        <div className="panel table-panel">
+        <div className="table-panel">
           <table className="stacking traces">
             <caption className="visually-hidden">Model calls, newest first</caption>
             <thead>
@@ -135,7 +134,7 @@ export function TracesPage() {
                   <th scope="row">
                     <Link to={`/traces/${trace.id}`}>Trace {trace.id}</Link>
                   </th>
-                  <td data-label="When">{formatDateTime(trace.created_at)}</td>
+                  <td data-label="When" className="optional">{formatDateTime(trace.created_at)}</td>
                   <td data-label="Kind">{kindLabel(trace.kind)}</td>
                   <td data-label="Model" title={trace.provider}>
                     <code>{trace.model}</code>
@@ -143,10 +142,10 @@ export function TracesPage() {
                   <td data-label="Outcome">
                     <Tag value={outcomeLabel(trace.outcome)} tone={outcomeTone(trace.outcome)} />
                   </td>
-                  <td data-label="Tokens in / out" className="num">
+                  <td data-label="Tokens in / out" className="num optional">
                     {trace.input_tokens ?? "–"} / {trace.output_tokens ?? "–"}
                   </td>
-                  <td data-label="Cost" className="num">
+                  <td data-label="Cost" className="num optional">
                     {trace.cost_credits === null ? "–" : trace.cost_credits.toFixed(6)}
                   </td>
                   <td data-label="Latency" className="num">
@@ -185,7 +184,7 @@ export function TraceDetailPage() {
         <Link to="/traces">Back to traces</Link>
       </p>
       <PageHead title={`Trace ${trace.id}`} />
-      <dl className="panel facts">
+      <dl className="facts">
         <div>
           <dt>Outcome</dt>
           <dd>
@@ -228,19 +227,19 @@ export function TraceDetailPage() {
         </div>
       </dl>
       {trace.question ? (
-        <section className="panel block">
+        <section className="trace-block">
           <h2>Question</h2>
           <p>{trace.question}</p>
         </section>
       ) : null}
       {trace.answer_preview ? (
-        <section className="panel block">
+        <section className="trace-block">
           <h2>Answer preview</h2>
           <p>{trace.answer_preview}</p>
         </section>
       ) : null}
       {trace.citations.length > 0 ? (
-        <section className="panel block">
+        <section className="trace-block">
           <h2>Citations</h2>
           <p>
             <code>{trace.citations.join(", ")}</code>
@@ -248,13 +247,13 @@ export function TraceDetailPage() {
         </section>
       ) : null}
       {trace.tool_calls.length > 0 ? (
-        <section className="panel block">
+        <section className="trace-block">
           <h2>Tool calls</h2>
-          <pre className="code">{JSON.stringify(trace.tool_calls, null, 2)}</pre>
+          <pre>{JSON.stringify(trace.tool_calls, null, 2)}</pre>
         </section>
       ) : null}
       {trace.error_message ? (
-        <section className="panel block">
+        <section className="trace-block">
           <h2>Error</h2>
           <p>{trace.error_message}</p>
         </section>

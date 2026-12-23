@@ -55,6 +55,9 @@ flowchart LR
 - **Traces** record every model call: model, prompt version, tokens, cost as the provider reported it,
   latency, and outcome. Trace metadata is public; question, answer and tool
   arguments are shown only with the admin token.
+- **The web app shows its work.** Under each answer it lists the stages that produced it (search,
+  refusal gate, model call, citation check) with tokens, cost and time, read from the public trace
+  rows. Retrieval ranks and scores are not returned by the API, so they are not shown.
 
 More detail, including the decisions, measured results and known failure modes, is in
 [docs/DESIGN.md](docs/DESIGN.md).

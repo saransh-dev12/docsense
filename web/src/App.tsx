@@ -33,7 +33,7 @@ function Header() {
           DocSense
         </Link>
         <nav aria-label="Main" className="site-nav">
-          <ul className="segmented">
+          <ul>
             {links.map((link) => (
               <li key={link.to}>
                 <Link to={link.to} aria-current={link.match.includes(section) ? "page" : undefined}>
@@ -48,7 +48,7 @@ function Header() {
           className="admin-state"
           aria-current={section === "/admin" ? "page" : undefined}
         >
-          {signedIn ? <span className="tag tag-good">Admin signed in</span> : "Admin sign-in"}
+          {signedIn ? "Admin signed in" : "Admin sign-in"}
         </Link>
       </div>
     </header>
@@ -104,9 +104,11 @@ export function App() {
         </Routes>
       </main>
       <footer className="site-footer">
+        <p>Sample documents are synthetic and describe a fictional restaurant.</p>
         <p>
-          Seeded documents are synthetic sample data about a fictional restaurant. Answers come from the
-          documents shown, and every citation links to the text it was drawn from.
+          <a href="https://github.com/saransh-dev12/docsense" target="_blank" rel="noreferrer">
+            Source and design notes on GitHub
+          </a>
         </p>
       </footer>
     </>
