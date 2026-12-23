@@ -1,0 +1,13 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+SOP: receiving chilled deliveries
+
+Purpose
+This procedure sets how chilled deliveries are checked at the back door.
+Standard operating procedure steps
+Step 1: Check the delivery temperature with the probe thermometer.
+Chilled goods must arrive at 5 degrees C or below. Reject anything warmer and note it on the delivery sheet.
+Step 2: Compare the delivery against the purchase order and the invoice quantities.
+Step 3: Move chilled goods into the walk-in cooler within 20 minutes of arrival.
+Frozen goods must arrive at minus 18 degrees C or below. Log the reading for each crate.
+Escalation
+Report rejected deliveries to the duty manager before signing the driver's sheet.

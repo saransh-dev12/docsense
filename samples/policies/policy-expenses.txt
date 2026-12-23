@@ -1,0 +1,12 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Policy: staff expense approval
+
+Policy
+Effective date: 2026-02-01
+Scope
+This policy covers purchases made on behalf of Riverside Bistro by any staff member.
+Approval limits
+Staff must get approval from the duty manager for any purchase up to 500 USD.
+Any purchase over 500 USD must be approved by the general manager before the order is placed.
+Receipts
+Receipts are due within 3 working days. Missing receipts are charged back to the purchaser.

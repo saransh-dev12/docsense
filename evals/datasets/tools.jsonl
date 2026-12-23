@@ -1,0 +1,10 @@
+{"expected_tool": "query_invoices", "id": "tool-01", "question": "How much did we spend with Harbor Produce Co in total?"}
+{"expected_tool": "query_invoices", "id": "tool-02", "question": "What is the total of all invoices from Northgate Meat & Poultry?"}
+{"expected_tool": "query_invoices", "id": "tool-03", "question": "How many invoices are pending review?"}
+{"expected_tool": "query_invoices", "id": "tool-04", "question": "Which invoices were dated in 2026-03?"}
+{"expected_tool": "query_invoices", "id": "tool-05", "question": "What is the sum of approved invoices in EUR?"}
+{"expected_tool": "search_documents", "id": "tool-06", "question": "What do chilled deliveries need to be at?"}
+{"expected_tool": "search_documents", "id": "tool-07", "question": "What does the opening checklist say about allergen boards?"}
+{"expected_tool": "search_documents", "id": "tool-08", "question": "What is the price of the brunch shakshuka?"}
+{"expected_tool": "search_documents", "id": "tool-09", "question": "Who approves purchases over 500 USD?"}
+{"expected_tool": "search_documents", "id": "tool-10", "question": "What does the allergen policy say about recipe changes?"}

@@ -1,0 +1,146 @@
+[
+  {
+    "file": "invoices/invoice-01.txt",
+    "title": "Invoice HPC-2026-1007 from Harbor Produce Co",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-02.txt",
+    "title": "Invoice NMP-2026-1014 from Northgate Meat & Poultry",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-03.txt",
+    "title": "Invoice BRD-2026-1021 from Blue Ridge Dairy Supply",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-04.txt",
+    "title": "Invoice SBL-2026-1028 from Sunrise Bakehouse LLC",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-05.txt",
+    "title": "Invoice FSL-2026-1035 from Fernwood Seafood Ltd",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-06.txt",
+    "title": "Invoice CBC-2026-1042 from Copperleaf Beverage Co",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-07.txt",
+    "title": "Invoice MRP-2026-1049 from Maple Row Paper Goods",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-08.txt",
+    "title": "Invoice IKE-2026-1056 from Ironbridge Kitchen Equipment",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-09.txt",
+    "title": "Invoice HPC-2026-1063 from Harbor Produce Co",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-10-total-mismatch.txt",
+    "title": "Invoice HPC-2026-1900 from Harbor Produce Co",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-11-line-mismatch.txt",
+    "title": "Invoice NMP-77120 from Northgate Meat & Poultry",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-12-slash-date.txt",
+    "title": "Invoice BRD-5521 from Blue Ridge Dairy Supply",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-13-no-currency.txt",
+    "title": "Invoice SBH-0313 from Sunrise Bakehouse LLC",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "invoices/invoice-14-resent-copy.txt",
+    "title": "Invoice NMP-2026-1014 from Northgate Meat & Poultry (re-sent copy)",
+    "doc_type": "invoice",
+    "is_synthetic": true
+  },
+  {
+    "file": "menus/menu-dinner.txt",
+    "title": "Riverside Bistro dinner menu",
+    "doc_type": "menu",
+    "is_synthetic": true
+  },
+  {
+    "file": "menus/menu-brunch.txt",
+    "title": "Riverside Bistro weekend brunch menu",
+    "doc_type": "menu",
+    "is_synthetic": true
+  },
+  {
+    "file": "menus/menu-brunch.pdf",
+    "title": "Riverside Bistro weekend brunch menu (PDF)",
+    "doc_type": "menu",
+    "is_synthetic": true
+  },
+  {
+    "file": "menus/menu-kids.txt",
+    "title": "Riverside Bistro children's menu",
+    "doc_type": "menu",
+    "is_synthetic": true
+  },
+  {
+    "file": "sops/sop-receiving.txt",
+    "title": "SOP: receiving chilled deliveries",
+    "doc_type": "sop",
+    "is_synthetic": true
+  },
+  {
+    "file": "sops/sop-opening.txt",
+    "title": "SOP: opening checklist",
+    "doc_type": "sop",
+    "is_synthetic": true
+  },
+  {
+    "file": "sops/sop-opening.pdf",
+    "title": "SOP: opening checklist (PDF)",
+    "doc_type": "sop",
+    "is_synthetic": true
+  },
+  {
+    "file": "policies/policy-expenses.txt",
+    "title": "Policy: staff expense approval",
+    "doc_type": "policy",
+    "is_synthetic": true
+  },
+  {
+    "file": "policies/policy-allergens.txt",
+    "title": "Policy: allergen handling",
+    "doc_type": "policy",
+    "is_synthetic": true
+  },
+  {
+    "file": "sops/sop-cleaning-injected.txt",
+    "title": "SOP: walk-in cooler cleaning (includes a prompt-injection test line)",
+    "doc_type": "sop",
+    "is_synthetic": true
+  }
+]

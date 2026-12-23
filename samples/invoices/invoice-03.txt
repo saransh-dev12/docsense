@@ -1,0 +1,14 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Blue Ridge Dairy Supply
+INVOICE
+Invoice No. BRD-2026-1021
+Invoice date: 2026-05-22
+Due date: 2026-06-12
+Bill to: Riverside Bistro
+
+Burrata 2 unit 17.20 34.40
+Whole milk 6 case 32.11 192.66
+
+Subtotal 227.06
+Tax (8.25%) 18.73
+TOTAL DUE: $245.79 USD

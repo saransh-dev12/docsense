@@ -1,0 +1,12 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Riverside Bistro weekend brunch menu
+
+Brunch plates
+Eggs benedict on sourdough 14.00 Allergens: Egg, gluten, milk.
+Shakshuka with feta 13.00 Allergens: Egg, milk.
+Smoked salmon bagel 15.50 Allergens: Fish, gluten, milk.
+
+Drinks
+Cold brew coffee 4.50 Allergens: None.
+Fresh orange juice 5.00 Allergens: None.
+

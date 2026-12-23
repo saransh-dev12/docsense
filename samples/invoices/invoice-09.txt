@@ -1,0 +1,14 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Harbor Produce Co
+INVOICE
+Invoice No. HPC-2026-1063
+Invoice date: 2026-05-06
+Due date: 2026-05-20
+Bill to: Riverside Bistro
+
+Fresh basil 16 bunch 39.78 636.48
+Red onions 11 kg 17.61 193.71
+
+Subtotal 830.19
+Tax (8.25%) 68.49
+TOTAL DUE: $898.68 USD

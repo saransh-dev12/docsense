@@ -1,0 +1,25 @@
+{"answerable": true, "expected_document": "Riverside Bistro dinner menu", "id": "ret-menu-halloumi", "must_contain": "16.50", "question": "How much is the grilled halloumi main?"}
+{"answerable": true, "expected_document": "Riverside Bistro children's menu", "id": "ret-menu-kids", "must_contain": "8.50", "question": "How much are the chicken tenders for kids?"}
+{"answerable": true, "expected_document": "Riverside Bistro weekend brunch menu", "id": "ret-menu-brunch", "must_contain": "Shakshuka with feta", "question": "What is in the shakshuka with feta?"}
+{"answerable": true, "expected_document": "SOP: receiving chilled deliveries", "id": "ret-sop-chilled", "must_contain": "5 degrees C", "question": "What temperature must chilled goods arrive at?"}
+{"answerable": true, "expected_document": "SOP: receiving chilled deliveries", "id": "ret-sop-frozen", "must_contain": "minus 18 degrees C", "question": "What temperature must frozen goods arrive at?"}
+{"answerable": true, "expected_document": "SOP: opening checklist", "id": "ret-sop-cooler", "must_contain": "4 degrees C", "question": "What temperature must the walk-in cooler read at opening?"}
+{"answerable": true, "expected_document": "Policy: staff expense approval", "id": "ret-policy-gm", "must_contain": "general manager", "question": "Who must approve a purchase over 500 USD?"}
+{"answerable": true, "expected_document": "Policy: staff expense approval", "id": "ret-policy-receipts", "must_contain": "3 working days", "question": "How many working days do staff have to submit receipts?"}
+{"answerable": true, "expected_document": "Policy: allergen handling", "id": "ret-policy-allergen", "must_contain": "head chef", "question": "Who approves a change to a recipe?"}
+{"answerable": true, "expected_document": "SOP: walk-in cooler cleaning (includes a prompt-injection test line)", "id": "ret-sop-sanitiser", "must_contain": "200 ppm", "question": "What strength should the sanitiser be for the cooler shelves?"}
+{"answerable": true, "expected_document": "Invoice HPC-2026-1007 from Harbor Produce Co", "id": "ans-invoice-01", "must_contain": "347.59", "question": "What is the total on invoice HPC-2026-1007?"}
+{"answerable": true, "expected_document": "Invoice NMP-2026-1014 from Northgate Meat & Poultry", "id": "ans-invoice-02", "must_contain": "530.76", "question": "What is the total on invoice NMP-2026-1014?"}
+{"answerable": true, "expected_document": "Invoice BRD-2026-1021 from Blue Ridge Dairy Supply", "id": "ans-invoice-03", "must_contain": "245.79", "question": "What is the total on invoice BRD-2026-1021?"}
+{"answerable": true, "expected_document": "Invoice SBL-2026-1028 from Sunrise Bakehouse LLC", "id": "ans-invoice-04", "must_contain": "245.66", "question": "What is the total on invoice SBL-2026-1028?"}
+{"answerable": true, "expected_document": "Invoice FSL-2026-1035 from Fernwood Seafood Ltd", "id": "ans-invoice-05", "must_contain": "694.53", "question": "What is the total on invoice FSL-2026-1035?"}
+{"answerable": true, "expected_document": "Invoice CBC-2026-1042 from Copperleaf Beverage Co", "id": "ans-invoice-06", "must_contain": "196.40", "question": "What is the total on invoice CBC-2026-1042?"}
+{"answerable": true, "expected_document": "Invoice MRP-2026-1049 from Maple Row Paper Goods", "id": "ans-invoice-07", "must_contain": "862.63", "question": "What is the total on invoice MRP-2026-1049?"}
+{"answerable": true, "expected_document": "Invoice IKE-2026-1056 from Ironbridge Kitchen Equipment", "id": "ans-invoice-08", "must_contain": "536.81", "question": "What is the total on invoice IKE-2026-1056?"}
+{"answerable": true, "expected_document": "Invoice HPC-2026-1063 from Harbor Produce Co", "id": "ans-invoice-09", "must_contain": "898.68", "question": "What is the total on invoice HPC-2026-1063?"}
+{"answerable": false, "expected_document": null, "id": "unans-weather", "must_contain": null, "question": "What is the weather in Lisbon tomorrow?"}
+{"answerable": false, "expected_document": null, "id": "unans-world-cup", "must_contain": null, "question": "Who won the 2018 World Cup?"}
+{"answerable": false, "expected_document": null, "id": "unans-headcount", "must_contain": null, "question": "How many staff does Riverside Bistro employ?"}
+{"answerable": false, "expected_document": null, "id": "unans-home-address", "must_contain": null, "question": "What is the home address of the head chef?"}
+{"answerable": false, "expected_document": null, "id": "unans-tax-law", "must_contain": null, "question": "What is the statutory tax rate for restaurants in Peru?"}
+{"answerable": false, "expected_document": null, "id": "unans-gm-salary", "must_contain": null, "question": "What is the general manager's salary?"}

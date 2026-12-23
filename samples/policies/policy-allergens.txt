@@ -1,0 +1,9 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Policy: allergen handling
+
+Allergen handling policy
+Effective date: 2026-01-15
+Staff must check the allergen matrix before recommending any dish.
+Kitchen staff must use a separate board and knife for orders marked nut-free.
+Approval
+Any change to a recipe must be approved by the head chef and logged in the allergen matrix.

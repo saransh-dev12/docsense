@@ -1,0 +1,14 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Sunrise Bakehouse LLC
+INVOICE
+Invoice No. SBH-0313
+Invoice date: 2026-04-19
+Due date: 2026-05-10
+Bill to: Riverside Bistro
+
+Brioche buns 2 dozen 34.87 69.74
+Sourdough loaf 13 unit 2.62 34.06
+
+Subtotal 103.80
+Tax (20%) 20.76
+TOTAL DUE: 124.56

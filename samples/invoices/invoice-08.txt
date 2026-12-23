@@ -1,0 +1,13 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Ironbridge Kitchen Equipment
+INVOICE
+Invoice No. IKE-2026-1056
+Invoice date: 2026-05-23
+Bill to: Riverside Bistro
+
+Probe thermometer 11 unit 24.61 270.71
+Stainless prep table 17 unit 10.39 176.63
+
+Subtotal 447.34
+Tax (20%) 89.47
+Total due: €536.81 EUR

@@ -1,0 +1,14 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Maple Row Paper Goods
+INVOICE
+Invoice No. MRP-2026-1049
+Invoice date: February 28, 2026
+Due date: March 30, 2026
+Bill to: Riverside Bistro
+
+Napkins, black 17 carton 8.25 140.25
+Takeaway containers 19 pack 34.56 656.64
+
+Subtotal 796.89
+Tax (8.25%) 65.74
+TOTAL DUE: $862.63 USD

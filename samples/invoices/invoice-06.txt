@@ -1,0 +1,14 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Copperleaf Beverage Co
+INVOICE
+Invoice No. CBC-2026-1042
+Invoice date: 2026-01-16
+Due date: 2026-02-15
+Bill to: Riverside Bistro
+
+Sparkling water 330ml 7 case 12.42 86.94
+House red wine 11 bottle 8.59 94.49
+
+Subtotal 181.43
+Tax (8.25%) 14.97
+TOTAL DUE: $196.40 USD

@@ -1,0 +1,16 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Riverside Bistro dinner menu
+
+Starters
+Burrata with blood orange 11.00 Allergens: Milk.
+Crispy calamari 12.50 Allergens: Gluten, shellfish.
+
+Mains
+Grilled halloumi with herb salad 16.50 Allergens: Milk.
+Slow-braised short rib 28.00 Allergens: Celery.
+Pan-roasted salmon 24.00 Allergens: Fish.
+
+Desserts
+Dark chocolate tart 8.00 Allergens: Gluten, egg, milk.
+Lemon posset 7.50 Allergens: Milk, egg.
+

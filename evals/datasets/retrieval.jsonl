@@ -1,0 +1,19 @@
+{"expected_document": "Riverside Bistro dinner menu", "id": "ret-menu-halloumi", "must_contain": "16.50", "question": "How much is the grilled halloumi main?"}
+{"expected_document": "Riverside Bistro children's menu", "id": "ret-menu-kids", "must_contain": "8.50", "question": "How much are the chicken tenders for kids?"}
+{"expected_document": "Riverside Bistro weekend brunch menu", "id": "ret-menu-brunch", "must_contain": "Shakshuka with feta", "question": "What is in the shakshuka with feta?"}
+{"expected_document": "SOP: receiving chilled deliveries", "id": "ret-sop-chilled", "must_contain": "5 degrees C", "question": "What temperature must chilled goods arrive at?"}
+{"expected_document": "SOP: receiving chilled deliveries", "id": "ret-sop-frozen", "must_contain": "minus 18 degrees C", "question": "What temperature must frozen goods arrive at?"}
+{"expected_document": "SOP: opening checklist", "id": "ret-sop-cooler", "must_contain": "4 degrees C", "question": "What temperature must the walk-in cooler read at opening?"}
+{"expected_document": "Policy: staff expense approval", "id": "ret-policy-gm", "must_contain": "general manager", "question": "Who must approve a purchase over 500 USD?"}
+{"expected_document": "Policy: staff expense approval", "id": "ret-policy-receipts", "must_contain": "3 working days", "question": "How many working days do staff have to submit receipts?"}
+{"expected_document": "Policy: allergen handling", "id": "ret-policy-allergen", "must_contain": "head chef", "question": "Who approves a change to a recipe?"}
+{"expected_document": "SOP: walk-in cooler cleaning (includes a prompt-injection test line)", "id": "ret-sop-sanitiser", "must_contain": "200 ppm", "question": "What strength should the sanitiser be for the cooler shelves?"}
+{"expected_document": "Invoice HPC-2026-1007 from Harbor Produce Co", "id": "ret-invoice-01", "must_contain": "Invoice No. HPC-2026-1007", "question": "What is the total on invoice HPC-2026-1007?"}
+{"expected_document": "Invoice NMP-2026-1014 from Northgate Meat & Poultry", "id": "ret-invoice-02", "must_contain": "Invoice No. NMP-2026-1014", "question": "What is the total on invoice NMP-2026-1014?"}
+{"expected_document": "Invoice BRD-2026-1021 from Blue Ridge Dairy Supply", "id": "ret-invoice-03", "must_contain": "Invoice No. BRD-2026-1021", "question": "What is the total on invoice BRD-2026-1021?"}
+{"expected_document": "Invoice SBL-2026-1028 from Sunrise Bakehouse LLC", "id": "ret-invoice-04", "must_contain": "Invoice No. SBL-2026-1028", "question": "What is the total on invoice SBL-2026-1028?"}
+{"expected_document": "Invoice FSL-2026-1035 from Fernwood Seafood Ltd", "id": "ret-invoice-05", "must_contain": "Invoice No. FSL-2026-1035", "question": "What is the total on invoice FSL-2026-1035?"}
+{"expected_document": "Invoice CBC-2026-1042 from Copperleaf Beverage Co", "id": "ret-invoice-06", "must_contain": "Invoice No. CBC-2026-1042", "question": "What is the total on invoice CBC-2026-1042?"}
+{"expected_document": "Invoice MRP-2026-1049 from Maple Row Paper Goods", "id": "ret-invoice-07", "must_contain": "Invoice No. MRP-2026-1049", "question": "What is the total on invoice MRP-2026-1049?"}
+{"expected_document": "Invoice IKE-2026-1056 from Ironbridge Kitchen Equipment", "id": "ret-invoice-08", "must_contain": "Invoice No. IKE-2026-1056", "question": "What is the total on invoice IKE-2026-1056?"}
+{"expected_document": "Invoice HPC-2026-1063 from Harbor Produce Co", "id": "ret-invoice-09", "must_contain": "Invoice No. HPC-2026-1063", "question": "What is the total on invoice HPC-2026-1063?"}

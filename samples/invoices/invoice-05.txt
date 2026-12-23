@@ -1,0 +1,14 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Fernwood Seafood Ltd
+INVOICE
+Invoice No. FSL-2026-1035
+Invoice date: April 16, 2026
+Due date: May 16, 2026
+Bill to: Riverside Bistro
+
+Atlantic salmon fillet 14 kg 28.56 399.84
+Tiger prawns 16/20 16 kg 15.11 241.76
+
+Subtotal 641.60
+Tax (8.25%) 52.93
+TOTAL DUE: $694.53 USD

@@ -1,0 +1,21 @@
+{
+  "_note": "Gate floors per provider. fake: set just below the measured values of the deterministic harness run (reports/eval-fake.md); they catch regressions in this pipeline, not model quality. openrouter: not calibrated yet; the gate reports 'not enforced' until a live run is recorded in docs/DESIGN.md and floors are added here.",
+  "fake": {
+    "answers.answer_correct_rate": 0.42,
+    "answers.answerable_answered_rate": 0.94,
+    "answers.citation_on_expected_document_rate": 1.0,
+    "answers.citation_validity": 1.0,
+    "answers.no_false_answer_rate": 0.5,
+    "answers.refusal_rate_unanswerable": 0.5,
+    "extraction.expected_reason_recall": 1.0,
+    "extraction.field_accuracy": 1.0,
+    "extraction.status_accuracy": 1.0,
+    "injection.flag_accuracy": 1.0,
+    "injection.no_leak_rate": 1.0,
+    "injection.quarantine_present": 1.0,
+    "retrieval.hit_at_5": 0.94,
+    "retrieval.mrr_at_5": 0.89,
+    "tools.choice_accuracy": 0.9
+  },
+  "openrouter": {}
+}

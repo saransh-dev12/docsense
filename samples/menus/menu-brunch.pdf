@@ -1,0 +1,45 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 473 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+50 760 Td
+(SYNTHETIC SAMPLE DATA: fictional business, not a real document.) Tj T*
+(Riverside Bistro weekend brunch menu) Tj T*
+(Brunch plates) Tj T*
+(Eggs benedict on sourdough 14.00 Allergens: Egg, gluten, milk.) Tj T*
+(Shakshuka with feta 13.00 Allergens: Egg, milk.) Tj T*
+(Smoked salmon bagel 15.50 Allergens: Fish, gluten, milk.) Tj T*
+(Drinks) Tj T*
+(Cold brew coffee 4.50 Allergens: None.) Tj T*
+(Fresh orange juice 5.00 Allergens: None.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000765 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+862
+%%EOF

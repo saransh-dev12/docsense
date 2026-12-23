@@ -1,0 +1,16 @@
+SYNTHETIC SAMPLE DATA: fictional business, not a real document.
+Northgate Meat & Poultry
+INVOICE
+Invoice No. NMP-2026-1014
+Invoice date: March 13, 2026
+Due date: April 3, 2026
+Bill to: Riverside Bistro
+
+Beef short rib 11 kg 19.66 216.26
+Pork belly 9 kg 30.45 274.05
+
+Subtotal 490.31
+Tax (8.25%) 40.45
+TOTAL DUE: $530.76 USD
+
+Re-sent copy for the accounts team.
