@@ -130,8 +130,8 @@ embeddings. Both were checked against OpenRouter's public catalogue (GET `/api/v
 `/api/v1/embeddings/models`, no key needed) on 2026-12-23: the chat model lists `tools`,
 `tool_choice` and `response_format` among its supported parameters, and the embedding model's
 prompt price is listed at 0.00000015 per token. Override either with `OPENROUTER_CHAT_MODEL` and
-`OPENROUTER_EMBEDDING_MODEL`. The embedding catalogue entry lists no supported parameters, so whether
-the `dimensions` request is honoured is **unverified**. The provider raises `LLMInvalidOutput` when a
+`OPENROUTER_EMBEDDING_MODEL`. The embedding catalogue entry lists no supported parameters, but the live run
+confirmed that 768-dimension vectors are returned. The provider raises `LLMInvalidOutput` when a
 vector is not 768 long, so a mismatch stops the run and stores nothing.
 
 A native Gemini backend is not implemented, and nothing here claims one.
@@ -186,8 +186,8 @@ Commands and results measured in this repository:
 
 - A negative control: raising one floor above the measured value (`retrieval.hit_at_5: 0.99`) made the
   run exit 1 with `GATE FAIL retrieval.hit_at_5: 0.9474 < threshold 0.99`.
-- `make eval-live` (OpenRouter) **has not been run**. No `OPENROUTER_API_KEY` was available in this
-  environment, so there are no live numbers, and the live gate has no floors.
+- `make eval-live` (OpenRouter) was run once; see [LIVE_EVAL.md](LIVE_EVAL.md). The live floors sit
+  below those values.
 
 These fake numbers are regression checks for this pipeline. They are not evidence about how any
 language model performs.
@@ -253,10 +253,6 @@ Two constraints to respect:
   sentence, which is often the wrong sentence (`answers.answer_correct_rate` 0.42). It also answers
   three of six unanswerable questions, because it has no notion of insufficient evidence beyond the
   retrieval gate. Its tool routing is keyword-based (9 of 10 correct).
-- **Embedding dimension is unverified live.** See section 3.10.
-- **Live model behaviour is unmeasured.** Structured output, tool calling and cost reporting follow
-  OpenRouter's documented shapes and are covered by mock-transport tests. They have not been run
-  against the live API here.
 - **Rate limiting is per process.** On serverless, each instance counts separately.
 - **No object storage.** Original uploads are not kept; the extracted text and chunks are. Re-
   extraction after a rules change means re-uploading.

@@ -120,8 +120,12 @@ It writes `reports/eval-fake.json` and `.md`. Those numbers check this pipeline 
 say nothing about how a language model performs.
 
 `make eval-live` runs the same suite through OpenRouter. It needs `OPENROUTER_API_KEY`, is capped by
-`EVAL_CALL_CAP` (default 400 calls), and writes `reports/eval-openrouter.*`. Its live gate has no
-floors yet, so the report says "GATE NOT ENFORCED". Floors should be added only after a recorded run.
+`EVAL_CALL_CAP` (default 400 calls), and writes `reports/eval-openrouter.*`. Its floors sit below the
+recorded run in [docs/LIVE_EVAL.md](docs/LIVE_EVAL.md).
+
+Recorded live run on the synthetic corpus: answer correctness 0.947 (25 cases), retrieval hit@5 0.947
+(19 queries), extraction field accuracy 0.992 (14 documents), tool choice 1.0 (10 cases), no injected
+instruction leaked (6 cases); 0.021 USD for the whole run.
 
 ## Failure modes and limitations
 
@@ -131,9 +135,8 @@ Full list in [docs/DESIGN.md](docs/DESIGN.md#7-failure-modes) and
 - **Quarantine costs recall.** A section containing an injected instruction is held back whole, so a
   legitimate fact in the same section is unreachable. Measured on the sample: the sanitiser fact is
   not answered.
-- **The live path is unverified.** No live OpenRouter call has been made from this repository. In
-  particular, OpenRouter's embedding catalogue does not state that `dimensions` is honoured. A vector
-  of the wrong size fails the ingest instead of being stored.
+- **Small synthetic eval set.** The live numbers come from generated documents and tens of cases.
+  They are not evidence about real restaurant paperwork.
 - **Fake-provider answers are weak by design.** Its extractive answers often quote the wrong sentence.
 - **Rate limits are per process.** The daily call cap is the real budget control.
 - **One shared admin token.** There are no user accounts or per-person audit trail.
