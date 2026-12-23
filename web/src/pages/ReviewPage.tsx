@@ -22,13 +22,24 @@ const CORRECTABLE: { key: keyof InvoiceCorrectionBody; label: string }[] = [
   { key: "total", label: "Total" },
 ];
 
+// The API nests the extracted values under proposed.invoice.fields.
+function proposedFields(item: ReviewItemView): Record<string, unknown> {
+  const invoice = item.proposed["invoice"] as { fields?: Record<string, unknown> } | undefined;
+  return invoice?.fields ?? {};
+}
+
+function fieldText(fields: Record<string, unknown>, key: string): string {
+  const value = fields[key];
+  return typeof value === "string" ? value : "";
+}
+
 function proposedSummary(item: ReviewItemView): string {
-  const total = item.proposed["total"];
-  const currency = item.proposed["currency"];
-  if (typeof total === "string" && total) {
-    return `Proposed total ${total}${typeof currency === "string" && currency ? ` ${currency}` : ""}`;
+  const fields = proposedFields(item);
+  const total = fieldText(fields, "total");
+  if (!total) {
+    return item.proposed["invoice"] ? "No total was proposed" : "Not an invoice";
   }
-  return "No total was proposed";
+  return `Proposed total ${total} ${fieldText(fields, "currency")}`.trim();
 }
 
 function CorrectForm({ item, onDone }: { item: ReviewItemView; onDone: (message: string) => void }) {
@@ -74,6 +85,7 @@ function CorrectForm({ item, onDone }: { item: ReviewItemView; onDone: (message:
           <input
             id={`correct-${item.id}-${key}`}
             value={values[key] ?? ""}
+            placeholder={fieldText(proposedFields(item), key)}
             onChange={(event) => setValues({ ...values, [key]: event.target.value })}
             maxLength={200}
           />
