@@ -53,6 +53,7 @@ def list_invoices(
             schemas.InvoiceTotals(currency=t.currency, count=t.count, total=t.total)
             for t in result.totals
         ],
+        excluded_pending=result.excluded_pending,
         items=[invoice_summary(invoice) for invoice in invoices],
     )
 

@@ -54,7 +54,8 @@ SEARCH_DOCUMENTS = ToolSpec(
 QUERY_INVOICES = ToolSpec(
     name="query_invoices",
     description=(
-        "Look up invoices and total their amounts (grouped by currency). Use it for questions "
+        "Look up invoices and total their amounts (grouped by currency). Totals count approved "
+        "invoices unless a status is given. Use it for questions "
         "about "
         "spend, amounts, vendors, invoice dates or invoice counts. Dates are YYYY-MM-DD."
     ),
@@ -206,6 +207,9 @@ def _query_invoices(call: ToolCall, session: Session, registry: EvidenceRegistry
         )
         or "no matching invoices"
     )
+    if result.excluded_pending:
+        totals_text += f". Not included: {result.excluded_pending} invoice(s) still awaiting review"
+    basis = f"{filters.status} invoices" if filters.status else "approved invoices only"
     registry.add(
         EvidenceItem(
             id=summary_id,
@@ -213,7 +217,7 @@ def _query_invoices(call: ToolCall, session: Session, registry: EvidenceRegistry
             document_id=None,
             document_title=None,
             section_title=None,
-            text=f"Invoice query totals by currency: {totals_text}.",
+            text=f"Invoice query totals by currency ({basis}): {totals_text}.",
         )
     )
     evidence_ids = [summary_id]

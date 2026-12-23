@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 from docsense.agent.service import run_agent
 from docsense.api import schemas
 from docsense.api.deps import GatewayDep, SessionDep, SettingsDep
-from docsense.api.security import rate_limited
+from docsense.api.security import daily_quota, rate_limited
 from docsense.qa.evidence import Verdict
 from docsense.qa.service import answer_question
 
@@ -38,7 +38,7 @@ def _answer_fields(verdict: Verdict, trace_ids: list[int]) -> dict[str, object]:
 @router.post(
     "/ask",
     response_model=schemas.AnswerResponse,
-    dependencies=[Depends(rate_limited)],
+    dependencies=[Depends(rate_limited), Depends(daily_quota)],
 )
 def ask(
     body: schemas.AskRequest,
@@ -55,7 +55,7 @@ def ask(
 @router.post(
     "/agent",
     response_model=schemas.AgentResponse,
-    dependencies=[Depends(rate_limited)],
+    dependencies=[Depends(rate_limited), Depends(daily_quota)],
 )
 def agent(
     body: schemas.AgentRequest,

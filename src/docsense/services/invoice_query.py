@@ -78,6 +78,8 @@ class InvoiceRow:
 class InvoiceQueryResult:
     totals: list[CurrencyTotal]
     rows: list[InvoiceRow]
+    # Matching invoices left out of the totals because they are still waiting for review.
+    excluded_pending: int = 0
 
 
 def _escape_like(term: str) -> str:
@@ -121,13 +123,20 @@ def invoice_select(filters: InvoiceFilter) -> Select[tuple[Invoice]]:
 
 def query_invoices(session: Session, filters: InvoiceFilter) -> InvoiceQueryResult:
     where = _where(filters)
+    excluded_pending = 0
+    totals_where = where
+    if filters.status is None:
+        # Pending invoices include suspected duplicates and broken arithmetic: never add them up.
+        pending = and_(where, Invoice.status == "pending_review")
+        excluded_pending = session.scalar(select(func.count(Invoice.id)).where(pending)) or 0
+        totals_where = and_(where, Invoice.status == "approved")
     totals_stmt: Select[tuple[str | None, int, Decimal | None]] = (
         select(
             Invoice.currency,
             func.count(Invoice.id),
             func.sum(Invoice.total),
         )
-        .where(where)
+        .where(totals_where)
         .group_by(Invoice.currency)
         .order_by(Invoice.currency.asc().nulls_last())
     )
@@ -155,4 +164,4 @@ def query_invoices(session: Session, filters: InvoiceFilter) -> InvoiceQueryResu
                     status=invoice.status,
                 )
             )
-    return InvoiceQueryResult(totals=totals, rows=rows)
+    return InvoiceQueryResult(totals=totals, rows=rows, excluded_pending=int(excluded_pending))

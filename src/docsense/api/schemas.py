@@ -106,6 +106,7 @@ class InvoiceTotals(BaseModel):
 
 class InvoiceQueryResponse(BaseModel):
     totals: list[InvoiceTotals]
+    excluded_pending: int = 0
     items: list[InvoiceSummary]
 
 

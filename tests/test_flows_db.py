@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 from helpers import SAMPLES, load_jsonl, manifest
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from docsense.agent.service import run_agent
 from docsense.config import Settings
@@ -198,3 +198,38 @@ def test_document_rows_hold_the_synthetic_flag(seeded: None) -> None:
         flags = session.scalars(select(Document.is_synthetic)).all()
     assert flags
     assert all(flags)
+
+
+def test_totals_count_approved_invoices_only(seeded: None) -> None:
+    with session_scope() as session:
+        result = query_invoices(session, InvoiceFilter(vendor_contains="Harbor Produce", limit=20))
+        approved = session.scalar(
+            select(func.sum(Invoice.total)).where(
+                Invoice.vendor_name.ilike("%Harbor Produce%"), Invoice.status == "approved"
+            )
+        )
+    assert sum(Decimal(t.total) for t in result.totals) == approved
+    assert result.excluded_pending > 0
+
+
+def test_correcting_one_field_does_not_launder_broken_line_arithmetic(
+    seeded: None, configured_env: Settings
+) -> None:
+    with session_scope() as session:
+        item = session.scalars(
+            select(ReviewItem)
+            .where(
+                ReviewItem.status == "open",
+                ReviewItem.reasons.contains(["line_amount_mismatch"]),
+            )
+            .order_by(ReviewItem.id)
+        ).first()
+        assert item is not None
+        _, outcome = correct(
+            session,
+            configured_env,
+            item.id,
+            InvoiceCorrection(vendor_name="Corrected Vendor Ltd"),
+        )
+    assert outcome["status"] == "pending_review"
+    assert "line_amount_mismatch" in outcome["remaining_reasons"]

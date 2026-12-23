@@ -27,3 +27,5 @@ reports/
 .idea/
 .vscode/
 .claude/
+.vercel
+.env*

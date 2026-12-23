@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
+from docsense.extraction.invoice_model import MAX_AMOUNT, line_is_consistent
+
 _AMOUNT = r"(?P<{name}>\d{{1,3}}(?:,\d{{3}})+\.\d{{2}}|\d+\.\d{{2}})"
 _SYMBOL = r"(?P<sym>[$€£])?"
 _CODE = r"(?P<code>USD|EUR|GBP)?"
@@ -112,15 +114,13 @@ def extract_invoice_rules(text: str) -> RuleExtraction:
         amount = _money(match.group("amount"))
         if quantity is None or unit_price is None or amount is None:
             continue
-        expected = quantity * unit_price
-        tolerance = Decimal("0.01") + Decimal("0.005") * quantity
         result.lines.append(
             RuleLine(
                 description=match.group("desc").strip(),
                 quantity=quantity,
                 unit_price=unit_price,
                 amount=amount,
-                consistent=abs(expected - amount) <= tolerance,
+                consistent=line_is_consistent(quantity, unit_price, amount),
             )
         )
     if any(not line.consistent for line in result.lines):
@@ -143,14 +143,17 @@ def _distinct[T](values: Iterable[T]) -> list[T]:
 
 def _money(raw: str) -> Decimal | None:
     value = _decimal(raw.replace(",", ""))
-    return value.quantize(Decimal("0.01")) if value is not None else None
+    if value is None or not value.is_finite() or abs(value) >= MAX_AMOUNT:
+        return None
+    return value.quantize(Decimal("0.01"))
 
 
 def _decimal(raw: str) -> Decimal | None:
     try:
-        return Decimal(raw.replace(",", ""))
+        value = Decimal(raw.replace(",", ""))
     except InvalidOperation:
         return None
+    return value if value.is_finite() and abs(value) < MAX_AMOUNT else None
 
 
 def _single_date(

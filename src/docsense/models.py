@@ -229,6 +229,14 @@ class LLMTrace(Base):
     error_message: Mapped[str | None] = mapped_column(String(300))
 
 
+class ClientDailyUsage(Base):
+    __tablename__ = "client_daily_usage"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    client: Mapped[str] = mapped_column(String(64), primary_key=True)
+    calls: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class LLMDailyUsage(Base):
     __tablename__ = "llm_daily_usage"
 

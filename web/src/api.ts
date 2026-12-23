@@ -93,11 +93,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(options.body);
   }
-  if (options.admin) {
-    const token = readToken();
-    if (!token) {
-      throw new ApiError(401, "Enter the admin token to make changes.");
-    }
+  const token = readToken();
+  if (options.admin && !token) {
+    throw new ApiError(401, "Enter the admin token to make changes.");
+  }
+  if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
 

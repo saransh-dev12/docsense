@@ -45,9 +45,9 @@ thresholds. `web/` is the React application. `tests/` holds the pytest suite.
 
 ### 3.1 Rules first, model second
 Classification and invoice fields are extracted by rules (`extraction/classify.py`,
-`extraction/invoice_rules.py`). A model is called only where rules abstain: classification when the
-keyword margin is small, and invoice fields that rules did not extract. Rule values win over model
-values, and a disagreement is a review reason (`conflict_*`), not a silent choice.
+`extraction/invoice_rules.py`). Classification calls a model only when the keyword margin is small.
+Every invoice gets one model extraction call; its values are used only for fields the rules did not
+extract. Rule values win over model values, and a confident disagreement is a review reason (`conflict_*`), not a silent choice.
 
 The rules are designed to abstain rather than guess. An ambiguous slash date (`03/04/2026`) becomes
 `ambiguous_invoice_date` and no date is stored. A currency symbol that could mean two currencies
@@ -77,7 +77,7 @@ reciprocal rank fusion (k = 60). The full-text query is an OR of the question's 
 found nothing whenever one word was absent from the text.
 
 Before any generation call, the system checks evidence. (The question is still embedded to search.) If full-text matched nothing and the best vector
-similarity is below 0.5 (`RETRIEVAL_MIN_SIMILARITY`), the answer is refused with no model call.
+similarity is below 0.5 (`RETRIEVAL_MIN_SIMILARITY`), the answer is refused with no generation call.
 Otherwise the model answers as JSON conforming to a strict schema, and every citation it returns must
 be an identifier the system showed it. Citations outside that set are dropped and reported. If no
 valid citation remains, the answer is withheld (`citation_rejected`).
@@ -87,6 +87,8 @@ The agent chooses one of two tools: `search_documents` (the retrieval above) or 
 second takes typed filters (vendor substring, status, date range, total range, currency, limit of at
 most 20). The query is built with SQLAlchemy parameters. Wildcards in the vendor text are escaped, so
 `%` matches the literal character. Totals are grouped by currency, so amounts in different currencies
+(approved invoices only, unless a status filter is given: pending ones include suspected duplicates)
+
 are never added. Unknown fields are rejected by the schema.
 
 ### 3.6 Embedding space and dimension
@@ -111,7 +113,8 @@ is per process: on serverless it is a speed bump, and the daily cap is the real 
 ### 3.9 Writes need an admin token
 Uploads and review actions require `Authorization: Bearer <ADMIN_TOKEN>`, compared in constant time.
 If `ADMIN_TOKEN` is unset, writes return 403, not 401: the server has no write access to offer.
-Reading, asking and tracing are public. The web app keeps the token in `sessionStorage` (this tab
+Reading documents, invoices, reviews and trace metadata is public, so the demo holds synthetic data only;
+trace text (questions, answers, tool arguments) needs the admin token. The web app keeps the token in `sessionStorage` (this tab
 only).
 
 ### 3.10 Provider abstraction and OpenRouter
@@ -186,7 +189,7 @@ Commands and results measured in this repository:
 
 - A negative control: raising one floor above the measured value (`retrieval.hit_at_5: 0.99`) made the
   run exit 1 with `GATE FAIL retrieval.hit_at_5: 0.9474 < threshold 0.99`.
-- `make eval-live` (OpenRouter) was run once; see [LIVE_EVAL.md](LIVE_EVAL.md). The live floors sit
+- `make eval-live` (OpenRouter) is recorded; see [LIVE_EVAL.md](LIVE_EVAL.md). The live floors sit
   below those values.
 
 These fake numbers are regression checks for this pipeline. They are not evidence about how any
@@ -198,8 +201,8 @@ Commands run in this repository, with their observed results:
 
 | Command | Result |
 | --- | --- |
-| `make lint` | passed (ruff check and format check, 62 files) |
-| `make test` | 70 passed (46 unit, 24 database) against PostgreSQL 16 + pgvector |
+| `make lint` | passed (ruff check and format check, all files) |
+| `make test` | 80 passed against PostgreSQL 16 + pgvector |
 | `uv run alembic check` | no new upgrade operations detected (schema matches models) |
 | `make eval` | passed the gate; see section 4 |
 | `make web-typecheck` | passed (`tsc --noEmit`) |

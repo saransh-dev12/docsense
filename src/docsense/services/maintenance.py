@@ -13,6 +13,7 @@ APP_TABLES = (
     "review_items",
     "llm_traces",
     "llm_daily_usage",
+    "client_daily_usage",
 )
 
 

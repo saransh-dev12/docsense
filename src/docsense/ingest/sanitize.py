@@ -9,6 +9,7 @@ and the model's output is validated and citation-checked before anything is show
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _PATTERNS: dict[str, re.Pattern[str]] = {
     "ignore_instructions": re.compile(
@@ -38,4 +39,25 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
 
 def scan_for_injection(text: str) -> list[str]:
     """Names of the injection signals found in `text`, sorted; empty when none."""
-    return sorted(name for name, pattern in _PATTERNS.items() if pattern.search(text))
+    folded = unicodedata.normalize("NFKC", text)
+    # A format character (zero-width space and friends) can sit inside a word or replace a space,
+    # so scan both readings.
+    variants = (
+        "".join(ch for ch in folded if unicodedata.category(ch) != "Cf"),
+        "".join(" " if unicodedata.category(ch) == "Cf" else ch for ch in folded),
+    )
+    return sorted(
+        name for name, pattern in _PATTERNS.items() if any(pattern.search(v) for v in variants)
+    )
+
+
+def strip_flagged_spans(text: str, spans: list[tuple[int, int]]) -> str:
+    """`text` without the given character ranges, for building model prompts."""
+    kept: list[str] = []
+    cursor = 0
+    for start, end in sorted(spans):
+        if start > cursor:
+            kept.append(text[cursor:start])
+        cursor = max(cursor, end)
+    kept.append(text[cursor:])
+    return "".join(kept)

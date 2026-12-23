@@ -17,7 +17,7 @@ from typing import Literal
 
 from pydantic import ValidationError
 
-from docsense.extraction.invoice_model import InvoiceFields, LineItem
+from docsense.extraction.invoice_model import MAX_AMOUNT, InvoiceFields, LineItem
 from docsense.extraction.invoice_rules import RuleExtraction, parse_date
 from docsense.llm.outputs import InvoiceFieldsOutput
 
@@ -68,6 +68,10 @@ class _Builder:
             ):
                 self.reasons.add(f"conflict_{name}")
             return
+        if f"ambiguous_{name}" in self.reasons:
+            # The rules refused to choose; a model guess must not fill the field.
+            self.confidence[name] = 0.0
+            return
         if llm_value is not None:
             confidence = min(llm_confidence, LLM_CONFIDENCE_CAP)
             self.values[name] = llm_value
@@ -77,8 +81,7 @@ class _Builder:
                 self.reasons.add(f"low_confidence_{name}")
             return
         self.confidence[name] = 0.0
-        # An ambiguous field already has its reason; reporting it as missing too would be noise.
-        if name in REQUIRED_FIELDS and f"ambiguous_{name}" not in self.reasons:
+        if name in REQUIRED_FIELDS:
             self.reasons.add(f"missing_{name}")
 
 
@@ -209,10 +212,12 @@ def _parse_llm_total(value: str | None, builder: _Builder) -> Decimal | None:
         return None
     try:
         amount = Decimal(text.replace(",", "").replace("$", "").replace("€", "").replace("£", ""))
+        if not amount.is_finite() or abs(amount) >= MAX_AMOUNT:
+            raise InvalidOperation
+        return amount.quantize(Decimal("0.01"))
     except InvalidOperation:
         builder.reasons.add("llm_unparseable_total")
         return None
-    return amount.quantize(Decimal("0.01"))
 
 
 def _validated(builder: _Builder) -> InvoiceFields:

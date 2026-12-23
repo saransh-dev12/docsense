@@ -6,6 +6,9 @@ that needs a person, and answers questions with citations to the text they came 
 
 The sample documents are synthetic and describe a fictional restaurant.
 
+> **Public demo data.** Anyone can read uploaded documents, extracted invoices and the review queue.
+> Upload synthetic data only.
+
 ## Problem
 
 A restaurant's paperwork is scattered across emailed PDFs, laminated SOPs and supplier price lists.
@@ -40,14 +43,16 @@ flowchart LR
 - **Ingestion** checks the file type and size, extracts text, flags instruction-like text (which is
   then quarantined and never sent to a model), splits the text into sections, and skips documents
   already held (by SHA-256).
-- **Rules before models.** Classification and invoice fields come from rules. A model is called only
-  where rules abstain. Rule values win over model values; disagreements go to review.
+- **Rules before models.** Classification calls a model only when the keyword rules are unsure.
+  Every invoice also gets a model extraction: rule values win, the model fills gaps, and confident
+  disagreements go to review.
 - **Retrieval** is hybrid: vector search and full-text search, fused by reciprocal rank. A question is
-  refused without a model call when nothing relevant is found.
+  refused without a generation call when nothing relevant is found (the question is still embedded).
 - **Citations** must refer to evidence the system showed the model. Anything else is dropped.
 - **The agent** chooses between document search and a fixed invoice query. It never writes SQL.
 - **Traces** record every model call: model, prompt version, tokens, cost as the provider reported it,
-  latency, and outcome. The trace viewer is public.
+  latency, and outcome. Trace metadata is public; question, answer and tool
+  arguments are shown only with the admin token.
 
 More detail, including the decisions, measured results and known failure modes, is in
 [docs/DESIGN.md](docs/DESIGN.md).
@@ -97,6 +102,7 @@ Every setting is an environment variable. See `.env.example` for placeholders.
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | API base URL. |
 | `LLM_DAILY_CALL_CAP` | `500` | Model calls per UTC day, enforced in the database. |
 | `RATE_LIMIT_PER_MINUTE` | `30` | Questions and agent calls per client per process. |
+| `PUBLIC_DAILY_QUESTIONS_PER_CLIENT` | `40` | Questions per visitor per UTC day, counted in the database. |
 | `MAX_UPLOAD_BYTES` | `5242880` | Upload size limit (5 MiB). |
 | `MAX_PDF_PAGES` | `30` | PDF page limit. |
 | `TRUST_PROXY_HEADERS` | `false` | Use `X-Forwarded-For` for the client address. Only behind a proxy you control. |
@@ -124,7 +130,7 @@ say nothing about how a language model performs.
 recorded run in [docs/LIVE_EVAL.md](docs/LIVE_EVAL.md).
 
 Recorded live run on the synthetic corpus: answer correctness 0.947 (25 cases), retrieval hit@5 0.947
-(19 queries), extraction field accuracy 0.992 (14 documents), tool choice 1.0 (10 cases), no injected
+(19 queries), extraction field accuracy 1.0 (14 documents), tool choice 1.0 (10 cases), no injected
 instruction leaked (6 cases); 0.021 USD for the whole run.
 
 ## Failure modes and limitations

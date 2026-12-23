@@ -39,6 +39,9 @@ export function UploadPage() {
     <>
       <h1>Upload a document</h1>
       <p>
+        This is a public demo: anyone can read what you upload. Use synthetic documents only.
+      </p>
+      <p>
         PDF, UTF-8 text or Markdown, up to 5 MB and 30 PDF pages. The document is classified, its text
         is split into sections, and invoices are extracted and checked. Identical files are not stored
         twice.

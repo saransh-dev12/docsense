@@ -12,6 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 ALLOWED_CURRENCIES = frozenset({"USD", "EUR", "GBP", "CAD", "AUD", "CHF", "SEK", "NOK", "DKK"})
 _INVOICE_NUMBER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9\-/]{1,31}$")
 _CENT = Decimal("0.01")
+# Numeric(14, 2) columns hold twelve integer digits.
+MAX_AMOUNT = Decimal("1000000000000")
 
 
 def _clean_text(value: str, *, max_length: int) -> str:
@@ -29,6 +31,8 @@ def _clean_text(value: str, *, max_length: int) -> str:
 def _money(value: Decimal | None) -> Decimal | None:
     if value is None:
         return None
+    if not value.is_finite() or abs(value) >= MAX_AMOUNT:
+        raise ValueError("is out of range")
     if value < 0:
         raise ValueError("must not be negative")
     if value != value.quantize(_CENT):
@@ -36,12 +40,18 @@ def _money(value: Decimal | None) -> Decimal | None:
     return value
 
 
+def line_is_consistent(quantity: Decimal, unit_price: Decimal, amount: Decimal) -> bool:
+    """quantity x unit price matches the line amount, allowing for a rounded unit price."""
+    tolerance = Decimal("0.01") + Decimal("0.005") * quantity
+    return abs(quantity * unit_price - amount) <= tolerance
+
+
 class LineItem(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     description: str
-    quantity: Decimal = Field(gt=0)
-    unit_price: Decimal = Field(ge=0)
+    quantity: Decimal = Field(gt=0, lt=MAX_AMOUNT)
+    unit_price: Decimal = Field(ge=0, lt=MAX_AMOUNT)
     amount: Decimal = Field(ge=0)
 
     @field_validator("description")
@@ -107,6 +117,8 @@ class InvoiceFields(BaseModel):
 
     def arithmetic_issues(self, tolerance: Decimal) -> list[str]:
         issues: list[str] = []
+        if any(not line_is_consistent(x.quantity, x.unit_price, x.amount) for x in self.lines):
+            issues.append("line_amount_mismatch")
         if self.lines and self.subtotal is not None:
             lines_sum = sum((line.amount for line in self.lines), Decimal("0"))
             if abs(lines_sum - self.subtotal) > tolerance:

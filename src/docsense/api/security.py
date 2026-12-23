@@ -2,16 +2,35 @@
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, Request, status
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from docsense.config import Settings, get_settings
+from docsense.db import session_scope
+from docsense.models import ClientDailyUsage
+
+
+def is_admin(
+    settings: Annotated[Settings, Depends(get_settings)],
+    authorization: Annotated[str | None, Header()] = None,
+) -> bool:
+    """True when the request carries the admin token; never raises."""
+    if not settings.admin_enabled or settings.admin_token is None:
+        return False
+    scheme, _, token = (authorization or "").partition(" ")
+    expected = settings.admin_token.get_secret_value().encode("utf-8")
+    return scheme.lower() == "bearer" and hmac.compare_digest(
+        token.strip().encode("utf-8"), expected
+    )
 
 
 def require_admin(
@@ -85,9 +104,10 @@ def reset_limiter() -> None:
 def client_key(request: Request, settings: Settings) -> str:
     if settings.trust_proxy_headers:
         forwarded = request.headers.get("x-forwarded-for", "")
-        first = forwarded.split(",")[0].strip()
-        if first:
-            return first
+        # The proxy appends the address it saw; anything to the left is client-supplied.
+        nearest = forwarded.split(",")[-1].strip()
+        if nearest:
+            return nearest
     return request.client.host if request.client else "unknown"
 
 
@@ -98,4 +118,31 @@ def rate_limited(request: Request, settings: Annotated[Settings, Depends(get_set
             status.HTTP_429_TOO_MANY_REQUESTS,
             "too many requests; slow down",
             headers={"Retry-After": str(max(1, int(retry_after) + 1))},
+        )
+
+
+def daily_quota(request: Request, settings: Annotated[Settings, Depends(get_settings)]) -> None:
+    """Stop one visitor from using up the whole day's model budget."""
+    limit = settings.public_daily_questions_per_client
+    today = datetime.now(UTC).date()
+    # Only a salted-by-day hash is stored, not the address.
+    client = hashlib.sha256(f"{today}:{client_key(request, settings)}".encode()).hexdigest()
+    allowed = False
+    if limit > 0:
+        with session_scope() as session:
+            stmt = (
+                pg_insert(ClientDailyUsage)
+                .values(day=today, client=client, calls=1)
+                .on_conflict_do_update(
+                    index_elements=[ClientDailyUsage.day, ClientDailyUsage.client],
+                    set_={"calls": ClientDailyUsage.calls + 1},
+                    where=ClientDailyUsage.calls < limit,
+                )
+                .returning(ClientDailyUsage.calls)
+            )
+            allowed = session.execute(stmt).first() is not None
+    if not allowed:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "daily question limit for this visitor reached; try again tomorrow (UTC)",
         )

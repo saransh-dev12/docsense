@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = Field(default=30, ge=1)
     # Only set to true behind a proxy that overwrites X-Forwarded-For (Vercel does).
     trust_proxy_headers: bool = False
+    # Questions one visitor may ask per UTC day, counted in Postgres so it holds across instances.
+    public_daily_questions_per_client: int = Field(default=40, ge=0)
 
     retrieval_candidates: int = Field(default=20, ge=1, le=100)
     retrieval_min_similarity: float = Field(default=0.5, ge=-1.0, le=1.0)

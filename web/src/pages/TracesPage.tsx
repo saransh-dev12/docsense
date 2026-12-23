@@ -45,6 +45,7 @@ export function TracesPage() {
   return (
     <>
       <h1>Traces</h1>
+      <p>Question, answer and tool-argument text is shown only when signed in as admin.</p>
       <p>
         Every call to a model is recorded: which model and prompt version ran, the tokens and cost
         reported by the provider, how long it took, and what the system did with the answer.

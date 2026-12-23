@@ -25,7 +25,7 @@ from docsense.extraction.invoice_pipeline import InvoiceDecision, decide_invoice
 from docsense.extraction.invoice_rules import extract_invoice_rules
 from docsense.ingest.chunking import ChunkDraft, chunk_document, embedding_text
 from docsense.ingest.parsing import UploadRejected, parse_upload
-from docsense.ingest.sanitize import scan_for_injection
+from docsense.ingest.sanitize import scan_for_injection, strip_flagged_spans
 from docsense.llm.gateway import LLMGateway
 from docsense.llm.outputs import ClassificationOutput, InvoiceFieldsOutput
 from docsense.llm.prompts import SYSTEM_CLASSIFY, SYSTEM_INVOICE, document_block
@@ -81,7 +81,11 @@ def ingest_document(
     if not drafts:
         raise UploadRejected(422, "no text could be chunked from the document")
 
-    doc_type, classification_source, classification_confidence = _classify(gateway, text)
+    flagged = [(d.char_start, d.char_end) for d in drafts if scan_for_injection(d.text)]
+    model_text = strip_flagged_spans(text, flagged)
+    doc_type, classification_source, classification_confidence = _classify(
+        gateway, text, model_text
+    )
     document_flags = scan_for_injection(text)
 
     document = Document(
@@ -119,7 +123,7 @@ def ingest_document(
     invoice_status: str | None = None
     proposed: dict[str, Any] = {}
     if doc_type == "invoice":
-        decision = _extract_invoice(session, gateway, settings, document, text)
+        decision = _extract_invoice(session, gateway, settings, document, text, model_text)
         invoice_status = decision.status
         reasons.extend(decision.reasons)
         proposed["invoice"] = serialize_decision(decision)
@@ -158,7 +162,7 @@ def ingest_document(
 # -- classification -------------------------------------------------------------------------------
 
 
-def _classify(gateway: LLMGateway, text: str) -> tuple[str, str, float]:
+def _classify(gateway: LLMGateway, text: str, model_text: str) -> tuple[str, str, float]:
     rules = classify_by_rules(text)
     if rules.doc_type is not None:
         return rules.doc_type, "rules", rules.confidence
@@ -167,7 +171,7 @@ def _classify(gateway: LLMGateway, text: str) -> tuple[str, str, float]:
             kind="classify",
             task="classify",
             system=SYSTEM_CLASSIFY,
-            user=document_block("new", "untitled", text[:CLASSIFY_PROMPT_CHARS]),
+            user=document_block("new", "untitled", model_text[:CLASSIFY_PROMPT_CHARS]),
             output_model=ClassificationOutput,
         )
     except (DailyCapExceeded, LLMError):
@@ -227,6 +231,7 @@ def _extract_invoice(
     settings: Settings,
     document: Document,
     text: str,
+    model_text: str,
 ) -> InvoiceDecision:
     rules = extract_invoice_rules(text)
     llm_output: InvoiceFieldsOutput | None = None
@@ -236,7 +241,7 @@ def _extract_invoice(
             kind="extract",
             task="extract_invoice",
             system=SYSTEM_INVOICE,
-            user=document_block("new", document.title, text[:INVOICE_PROMPT_CHARS]),
+            user=document_block("new", document.title, model_text[:INVOICE_PROMPT_CHARS]),
             output_model=InvoiceFieldsOutput,
             document_id=document.id,
         )

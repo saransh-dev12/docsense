@@ -76,7 +76,7 @@ def review_view(item: ReviewItem) -> schemas.ReviewItemView:
     )
 
 
-def trace_view(trace: LLMTrace) -> schemas.TraceView:
+def trace_view(trace: LLMTrace, *, full: bool = False) -> schemas.TraceView:
     return schemas.TraceView(
         id=trace.id,
         created_at=trace.created_at,
@@ -89,10 +89,12 @@ def trace_view(trace: LLMTrace) -> schemas.TraceView:
         output_tokens=trace.output_tokens,
         cost_credits=trace.cost_credits,
         latency_ms=trace.latency_ms,
-        tool_calls=list(trace.tool_calls or []),
+        tool_calls=list(trace.tool_calls or [])
+        if full
+        else [{"name": call.get("name")} for call in trace.tool_calls or []],
         citations=list(trace.citations or []),
-        question=trace.question,
-        answer_preview=trace.answer_preview,
+        question=trace.question if full else None,
+        answer_preview=trace.answer_preview if full else None,
         document_id=trace.document_id,
         error_message=trace.error_message,
     )

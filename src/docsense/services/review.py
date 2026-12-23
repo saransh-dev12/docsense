@@ -93,6 +93,13 @@ def correct(
     vendor_key, number_key = invoice_keys(fields.vendor_name, fields.invoice_number)
     duplicate_of, duplicate_reasons = find_duplicates(session, item.document_id, vendor_key, fields)
     reasons.extend(duplicate_reasons)
+    # A doubt about a field stays until the reviewer changes that field (or approves outright).
+    reasons.extend(
+        reason
+        for reason in item.reasons
+        for prefix in ("conflict_", "ambiguous_", "low_confidence_")
+        if reason.startswith(prefix) and reason.removeprefix(prefix) not in changes
+    )
     if item.document.injection_flagged:
         reasons.append("possible_prompt_injection")
     remaining = sorted(set(reasons))
