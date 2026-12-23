@@ -16,16 +16,29 @@ import type {
 
 const TOKEN_KEY = "docsense.adminToken";
 
-/** The admin token lives for this browser tab only (sessionStorage), never in localStorage. */
+/**
+ * The admin token lives for this browser tab only (sessionStorage), never in localStorage.
+ *
+ * Inside another site's frame, a browser that blocks all site data throws on any storage access.
+ * The app must still load there, so the token then lasts only until the page is reloaded.
+ */
 export function readToken(): string {
-  return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+  try {
+    return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+  } catch {
+    return "";
+  }
 }
 
 export function writeToken(token: string): void {
-  if (token) {
-    window.sessionStorage.setItem(TOKEN_KEY, token);
-  } else {
-    window.sessionStorage.removeItem(TOKEN_KEY);
+  try {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // The caller keeps the token in React state.
   }
 }
 

@@ -152,6 +152,10 @@ Full list in [docs/DESIGN.md](docs/DESIGN.md#7-failure-modes) and
 
 ## Deploying (Vercel and Neon)
 
+The portfolio at https://saransh-pandey.vercel.app shows the web app in an iframe. `frame-ancestors` in
+`vercel.json` and `web/nginx.conf` allows that one origin and no other. The API's own responses keep
+`frame-ancestors 'none'` and `X-Frame-Options: DENY`.
+
 The orchestrator performs the deployment; this repository only prepares it. The steps:
 
 1. **Database.** Create a Neon project and enable pgvector (the first migration runs
