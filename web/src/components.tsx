@@ -10,20 +10,72 @@ export function Notice({ tone, children }: { tone: "info" | "error" | "success";
   );
 }
 
-export function Loading({ label = "Loading" }: { label?: string }) {
+/** A placeholder in the shape of what is coming, so the page does not jump when data lands. */
+export function Loading({
+  label = "Loading",
+  shape = "table",
+}: {
+  label?: string;
+  shape?: "table" | "cards" | "answer";
+}) {
+  const rows = { table: 8, cards: 4, answer: 4 }[shape];
   return (
-    <p className="status-line" role="status">
-      {label}…
-    </p>
+    <div className={`panel skeleton skeleton-${shape}`} role="status">
+      <p className="skeleton-label">{label}…</p>
+      {Array.from({ length: rows }, (_, index) => (
+        <span key={index} className="bone" aria-hidden="true" />
+      ))}
+    </div>
   );
 }
 
-export function ErrorNotice({ message }: { message: string }) {
-  return <Notice tone="error">{message}</Notice>;
+export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <Notice tone="error">
+      <span>{message}</span>
+      {onRetry ? (
+        <button type="button" className="button-small" onClick={onRetry}>
+          Retry
+        </button>
+      ) : null}
+    </Notice>
+  );
 }
 
-export function Tag({ value, tone = "neutral" }: { value: string; tone?: "neutral" | "warn" | "good" }) {
+export type Tone = "neutral" | "warn" | "good" | "bad" | "info";
+
+/** A state shown as a small dot and a word. */
+export function Tag({ value, tone = "neutral" }: { value: string; tone?: Tone }) {
   return <span className={`tag tag-${tone}`}>{humanize(value)}</span>;
+}
+
+export function PageHead({
+  title,
+  children,
+  aside,
+}: {
+  title: string;
+  children?: ReactNode;
+  aside?: ReactNode;
+}) {
+  return (
+    <header className="page-head">
+      <div>
+        <h1 className="metal">{title}</h1>
+        {children ? <p className="lede">{children}</p> : null}
+      </div>
+      {aside ? <div className="page-head-aside">{aside}</div> : null}
+    </header>
+  );
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="empty">
+      <p className="empty-title">{title}</p>
+      {children ? <p>{children}</p> : null}
+    </div>
+  );
 }
 
 export function Pager({
@@ -44,14 +96,26 @@ export function Pager({
       <p>
         Showing {first} to {last} of {total}
       </p>
-      <div className="pager-buttons">
-        <button type="button" onClick={() => onChange(Math.max(0, offset - limit))} disabled={offset === 0}>
-          Previous page
-        </button>
-        <button type="button" onClick={() => onChange(offset + limit)} disabled={offset + limit >= total}>
-          Next page
-        </button>
-      </div>
+      {total > limit || offset > 0 ? (
+        <div className="pager-buttons">
+          <button
+            type="button"
+            className="button-small"
+            onClick={() => onChange(Math.max(0, offset - limit))}
+            disabled={offset === 0}
+          >
+            Previous page
+          </button>
+          <button
+            type="button"
+            className="button-small"
+            onClick={() => onChange(offset + limit)}
+            disabled={offset + limit >= total}
+          >
+            Next page
+          </button>
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -70,8 +134,21 @@ export function Field({
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      {hint ? <p className="hint" id={`${id}-hint`}>{hint}</p> : null}
       {children}
+      {hint ? (
+        <p className="hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      ) : null}
     </div>
+  );
+}
+
+export function LogoMark() {
+  return (
+    <svg className="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <rect x="4" y="2.5" width="16" height="19" rx="4" />
+      <path d="M8 8h8M8 12h8M8 16h4" />
+    </svg>
   );
 }

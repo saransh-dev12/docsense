@@ -1,22 +1,24 @@
-import { Link, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 import { api } from "../api";
-import { ErrorNotice, Loading, Notice, Tag } from "../components";
+import { ErrorNotice, Loading, Notice, PageHead, Tag } from "../components";
 import { formatDate, formatDateTime, formatMoney, formatPercent, humanize } from "../format";
 import { useAsync } from "../hooks";
 import type { DocumentDetail, InvoiceDetail } from "../types";
+import { typeLabel } from "./LibraryPage";
 
 function InvoiceBlock({ invoice }: { invoice: InvoiceDetail }) {
   return (
-    <section aria-labelledby="invoice-heading" className="block">
+    <section aria-labelledby="invoice-heading" className="panel block">
       <h2 id="invoice-heading">Invoice</h2>
-      <p>
-        Status <Tag value={invoice.status} tone={invoice.status === "approved" ? "good" : "warn"} />{" "}
-        Confidence {formatPercent(invoice.confidence)}
+      <p className="meta-line">
+        <Tag value={invoice.status} tone={invoice.status === "approved" ? "good" : "warn"} />
+        <span>Extraction confidence {formatPercent(invoice.confidence)}</span>
         {invoice.duplicate_of_id ? (
           <>
-            {" "}
-            <Tag value="possible duplicate" tone="warn" /> of invoice {invoice.duplicate_of_id}
+            <Tag value="possible duplicate" tone="warn" />
+            <span>of invoice {invoice.duplicate_of_id}</span>
           </>
         ) : null}
       </p>
@@ -51,16 +53,22 @@ function InvoiceBlock({ invoice }: { invoice: InvoiceDetail }) {
         </div>
       </dl>
       {invoice.lines.length > 0 ? (
-        <div className="table-wrap">
-          <table>
-            <caption>Line items</caption>
+        <div className="table-scroll">
+          <table className="lines">
+            <caption className="visually-hidden">Line items</caption>
             <thead>
               <tr>
                 <th scope="col">Line</th>
                 <th scope="col">Description</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Unit price</th>
-                <th scope="col">Amount</th>
+                <th scope="col" className="num">
+                  Quantity
+                </th>
+                <th scope="col" className="num">
+                  Unit price
+                </th>
+                <th scope="col" className="num">
+                  Amount
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -68,9 +76,9 @@ function InvoiceBlock({ invoice }: { invoice: InvoiceDetail }) {
                 <tr key={line.position}>
                   <td>{line.position}</td>
                   <td>{line.description}</td>
-                  <td>{line.quantity}</td>
-                  <td>{line.unit_price}</td>
-                  <td>{line.amount}</td>
+                  <td className="num">{line.quantity}</td>
+                  <td className="num">{line.unit_price}</td>
+                  <td className="num">{line.amount}</td>
                 </tr>
               ))}
             </tbody>
@@ -84,12 +92,22 @@ function InvoiceBlock({ invoice }: { invoice: InvoiceDetail }) {
 }
 
 function DocumentBody({ doc }: { doc: DocumentDetail }) {
+  const { hash } = useLocation();
+  // A citation links to its section. Scroll this window only: scrollIntoView would also move a
+  // page that frames the app.
+  useEffect(() => {
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target) {
+      window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 72);
+    }
+  }, [hash]);
+
   return (
     <>
-      <h1>{doc.title}</h1>
-      <p>
-        <Link to="/">Back to the library</Link>
+      <p className="crumbs">
+        <Link to="/library">Back to the library</Link>
       </p>
+      <PageHead title={doc.title} />
 
       {doc.injection_flagged ? (
         <Notice tone="info">
@@ -98,10 +116,10 @@ function DocumentBody({ doc }: { doc: DocumentDetail }) {
         </Notice>
       ) : null}
 
-      <dl className="facts">
+      <dl className="panel facts">
         <div>
           <dt>Type</dt>
-          <dd>{humanize(doc.doc_type)}</dd>
+          <dd>{typeLabel(doc.doc_type)}</dd>
         </div>
         <div>
           <dt>Classified by</dt>
@@ -130,19 +148,26 @@ function DocumentBody({ doc }: { doc: DocumentDetail }) {
 
       {doc.invoice ? <InvoiceBlock invoice={doc.invoice} /> : null}
 
-      <section aria-labelledby="sections-heading" className="block">
-        <h2 id="sections-heading">Text, section by section</h2>
+      <section aria-labelledby="sections-heading">
+        <h2 id="sections-heading" className="section-title">
+          Text, section by section
+        </h2>
         {doc.chunks.length === 0 ? <p>No text was extracted from this document.</p> : null}
         <ol className="chunks">
           {doc.chunks.map((chunk) => (
-            <li key={chunk.id} id={`chunk-${chunk.id}`}>
+            <li
+              key={chunk.id}
+              id={`chunk-${chunk.id}`}
+              className={hash === `#chunk-${chunk.id}` ? "panel cited" : "panel"}
+            >
               <h3>
-                {chunk.section_title ?? "Untitled section"}{" "}
-                <span className="muted">(section {chunk.ordinal + 1})</span>
+                {chunk.section_title ?? `Section ${chunk.ordinal + 1}`}{" "}
+                {chunk.section_title ? <span className="muted">section {chunk.ordinal + 1}</span> : null}
+                {hash === `#chunk-${chunk.id}` ? <Tag value="cited passage" tone="info" /> : null}
               </h3>
               {chunk.quarantined ? (
                 <p>
-                  <Tag value="held back from models" tone="warn" /> Signals:{" "}
+                  <Tag value="held back from models" tone="bad" /> Signals:{" "}
                   {chunk.injection_signals.map(humanize).join(", ")}
                 </p>
               ) : null}
@@ -159,7 +184,7 @@ export function DocumentPage() {
   const { id } = useParams();
   const documentId = Number(id);
   const valid = Number.isInteger(documentId) && documentId > 0;
-  const [state] = useAsync(() => api.document(documentId), [documentId]);
+  const [state, reload] = useAsync(() => api.document(documentId), [documentId]);
 
   if (!valid) {
     return <ErrorNotice message="That document link is not valid." />;
@@ -168,7 +193,7 @@ export function DocumentPage() {
     return <Loading label="Loading document" />;
   }
   if (state.status === "error") {
-    return <ErrorNotice message={state.message} />;
+    return <ErrorNotice message={state.message} onRetry={reload} />;
   }
   return <DocumentBody doc={state.data} />;
 }

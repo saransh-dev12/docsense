@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 import { api } from "../api";
 import { useAdmin } from "../auth";
-import { ErrorNotice, Field, Loading, Notice, Tag } from "../components";
-import { humanize } from "../format";
+import { EmptyState, ErrorNotice, Field, Loading, Notice, PageHead, Tag } from "../components";
+import { formatMoney, humanize } from "../format";
 import { messageOf, useAsync } from "../hooks";
 import type { InvoiceCorrectionBody, ReviewItemView } from "../types";
 
@@ -39,7 +39,7 @@ function proposedSummary(item: ReviewItemView): string {
   if (!total) {
     return item.proposed["invoice"] ? "No total was proposed" : "Not an invoice";
   }
-  return `Proposed total ${total} ${fieldText(fields, "currency")}`.trim();
+  return `Proposed total ${formatMoney(total, fieldText(fields, "currency") || null)}`;
 }
 
 function CorrectForm({ item, onDone }: { item: ReviewItemView; onDone: (message: string) => void }) {
@@ -78,7 +78,7 @@ function CorrectForm({ item, onDone }: { item: ReviewItemView; onDone: (message:
   }
 
   return (
-    <form onSubmit={submit} className="stack correct-form" aria-label={`Correct fields for review ${item.id}`}>
+    <form onSubmit={submit} className="correct-form" aria-label={`Correct fields for review ${item.id}`}>
       <p className="hint">Only the fields you fill in are changed. Every correction is recorded.</p>
       {CORRECTABLE.map(({ key, label }) => (
         <Field key={key} id={`correct-${item.id}-${key}`} label={label}>
@@ -92,8 +92,8 @@ function CorrectForm({ item, onDone }: { item: ReviewItemView; onDone: (message:
         </Field>
       ))}
       {error ? <ErrorNotice message={error} /> : null}
-      <div>
-        <button type="submit" disabled={busy}>
+      <div className="correct-actions">
+        <button type="submit" className="button-primary" disabled={busy}>
           {busy ? "Saving…" : "Save correction"}
         </button>
       </div>
@@ -127,34 +127,48 @@ function ReviewCard({
   }
 
   return (
-    <article className="review-card" aria-labelledby={`review-${item.id}`}>
-      <h2 id={`review-${item.id}`}>
-        <Link to={`/documents/${item.document_id}`}>{item.document_title}</Link>
-      </h2>
-      <p>
-        <Tag value={item.status} tone={item.status === "open" ? "warn" : "good"} /> {proposedSummary(item)}
-      </p>
-      <p>Reasons: {item.reasons.length > 0 ? item.reasons.map(humanize).join(", ") : "none"}</p>
-      {item.status === "open" && canAct ? (
-        <div className="review-actions">
-          <button type="button" onClick={approve} disabled={busy} aria-label={`Approve ${item.document_title}`}>
-            Approve as proposed
-          </button>
-          <details>
-            <summary>Correct fields</summary>
-            <CorrectForm item={item} onDone={onDone} />
-          </details>
+    <li className="review-item">
+      <article aria-labelledby={`review-${item.id}`}>
+        <div className="review-summary">
+          <div>
+            <h2 id={`review-${item.id}`}>
+              <Link to={`/documents/${item.document_id}`}>{item.document_title}</Link>
+            </h2>
+            <p className="review-reasons">
+              Reasons: {item.reasons.length > 0 ? item.reasons.map(humanize).join(", ") : "none"}
+            </p>
+          </div>
+          <p className="review-total">{proposedSummary(item)}</p>
+          <Tag value={item.status} tone={item.status === "open" ? "warn" : "good"} />
         </div>
-      ) : null}
-      {item.status === "open" && !canAct ? (
-        <p className="muted">
-          <Link to="/admin">Sign in as admin</Link> to approve or correct this item.
-        </p>
-      ) : null}
-      {error ? <ErrorNotice message={error} /> : null}
-    </article>
+        {item.status === "open" && canAct ? (
+          <div className="review-actions">
+            <button
+              type="button"
+              className="button-small"
+              onClick={approve}
+              disabled={busy}
+              aria-label={`Approve ${item.document_title}`}
+            >
+              Approve as proposed
+            </button>
+            <details>
+              <summary>Correct fields</summary>
+              <CorrectForm item={item} onDone={onDone} />
+            </details>
+          </div>
+        ) : null}
+        {error ? <ErrorNotice message={error} /> : null}
+      </article>
+    </li>
   );
 }
+
+const EMPTY: Record<ReviewStatus, { title: string; detail: string }> = {
+  open: { title: "Nothing is waiting", detail: "Every extracted invoice passed its checks or has been handled." },
+  approved: { title: "Nothing approved yet", detail: "Invoices a person approves as proposed appear here." },
+  corrected: { title: "Nothing corrected yet", detail: "Invoices a person corrects appear here, with each change recorded." },
+};
 
 export function ReviewPage() {
   const { signedIn } = useAdmin();
@@ -169,40 +183,54 @@ export function ReviewPage() {
 
   return (
     <>
-      <h1>Review queue</h1>
-      <p>
-        Invoices the extractor could not approve on its own, with the reasons. A person approves the
+      <PageHead
+        title="Review queue"
+        aside={
+          <div className="segmented" role="group" aria-label="Show">
+            {STATUSES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={status === value}
+                onClick={() => {
+                  setStatus(value);
+                  setMessage(null);
+                }}
+              >
+                {humanize(value)}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        Invoices the extractor would not approve on its own, with the reasons. A person approves the
         proposal or corrects the fields.
-      </p>
-
-      <Field id="review-status" label="Show">
-        <select id="review-status" value={status} onChange={(e) => setStatus(e.target.value as ReviewStatus)}>
-          {STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {humanize(value)}
-            </option>
-          ))}
-        </select>
-      </Field>
+      </PageHead>
 
       {!signedIn ? (
         <Notice tone="info">
-          Viewing is public. <Link to="/admin">Sign in as admin</Link> to approve or correct items.
+          <span>
+            Viewing is public. <Link to="/admin">Sign in as admin</Link> to approve or correct items.
+          </span>
         </Notice>
       ) : null}
       <div aria-live="polite">{message ? <Notice tone="success">{message}</Notice> : null}</div>
 
-      {state.status === "loading" ? <Loading label="Loading review items" /> : null}
-      {state.status === "error" ? <ErrorNotice message={state.message} /> : null}
-      {state.status === "ready" ? (
+      {state.status === "loading" ? <Loading label="Loading review items" shape="cards" /> : null}
+      {state.status === "error" ? <ErrorNotice message={state.message} onRetry={reload} /> : null}
+      {state.status === "ready" && state.data.items.length === 0 ? (
+        <EmptyState title={EMPTY[status].title}>{EMPTY[status].detail}</EmptyState>
+      ) : null}
+      {state.status === "ready" && state.data.items.length > 0 ? (
         <>
-          <p className="status-line">{state.data.total} items</p>
-          {state.data.items.length === 0 ? <p>Nothing here.</p> : null}
-          <div className="stack">
+          <p className="status-line">
+            {state.data.total} {state.data.total === 1 ? "item" : "items"}
+          </p>
+          <ul className="panel review-list">
             {state.data.items.map((item) => (
               <ReviewCard key={item.id} item={item} canAct={signedIn} onDone={done} />
             ))}
-          </div>
+          </ul>
         </>
       ) : null}
     </>

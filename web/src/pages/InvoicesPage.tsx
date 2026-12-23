@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { api, type InvoiceQuery } from "../api";
-import { ErrorNotice, Field, Loading, Tag } from "../components";
+import { EmptyState, ErrorNotice, Field, Loading, PageHead, Tag } from "../components";
 import { formatDate, formatMoney } from "../format";
 import { useAsync } from "../hooks";
 
@@ -23,7 +23,7 @@ function queryFrom(params: URLSearchParams): InvoiceQuery {
 export function InvoicesPage() {
   const [params, setParams] = useSearchParams();
   const query = queryFrom(params);
-  const [state] = useAsync(() => api.invoices(query), [params.toString()]);
+  const [state, reload] = useAsync(() => api.invoices(query), [params.toString()]);
 
   const [vendor, setVendor] = useState(query.vendor ?? "");
   const [status, setStatus] = useState(query.status ?? "");
@@ -53,11 +53,10 @@ export function InvoicesPage() {
 
   return (
     <>
-      <h1>Invoices</h1>
-      <p>
-        Invoice totals are grouped by currency, so amounts in different currencies are never added
-        together.
-      </p>
+      <PageHead title="Invoices">
+        Extracted from the supplier invoices in the library and checked against their own arithmetic.
+        Totals are grouped by currency, so different currencies are never added together.
+      </PageHead>
 
       <form className="toolbar" onSubmit={apply} aria-label="Invoice filters">
         <Field id="inv-vendor" label="Vendor contains">
@@ -98,48 +97,52 @@ export function InvoicesPage() {
       </form>
 
       {state.status === "loading" ? <Loading label="Loading invoices" /> : null}
-      {state.status === "error" ? <ErrorNotice message={state.message} /> : null}
+      {state.status === "error" ? <ErrorNotice message={state.message} onRetry={reload} /> : null}
       {state.status === "ready" ? (
         <>
-          <section aria-labelledby="totals-heading">
-            <h2 id="totals-heading">Totals</h2>
-            {state.data.excluded_pending > 0 ? (
-              <p>
-                Totals leave out {state.data.excluded_pending} invoice(s) still awaiting review.
-              </p>
-            ) : null}
+          <section aria-labelledby="totals-heading" className="panel totals">
+            <h2 id="totals-heading" className="visually-hidden">
+              Totals
+            </h2>
             {state.data.totals.length === 0 ? (
-              <p>No invoices match these filters.</p>
-            ) : (
-              <div className="table-wrap">
-                <table>
-                  <caption className="visually-hidden">Totals by currency</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Currency</th>
-                      <th scope="col">Invoices</th>
-                      <th scope="col">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {state.data.totals.map((row) => (
-                      <tr key={row.currency ?? "none"}>
-                        <th scope="row">{row.currency ?? "Not stated"}</th>
-                        <td>{row.count}</td>
-                        <td>{formatMoney(row.total, row.currency)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div>
+                <p className="total-label">Approved total</p>
+                <p className="total-value muted">None</p>
+                <p className="total-note">No approved invoices match these filters.</p>
               </div>
+            ) : (
+              state.data.totals.map((row) => (
+                <div key={row.currency ?? "none"}>
+                  <p className="total-label">Approved in {row.currency ?? "no stated currency"}</p>
+                  <p className="total-value">{formatMoney(row.total, row.currency)}</p>
+                  <p className="total-note">
+                    {row.count} {row.count === 1 ? "invoice" : "invoices"}
+                  </p>
+                </div>
+              ))
             )}
+            {state.data.excluded_pending > 0 ? (
+              <div>
+                <p className="total-label">Awaiting review</p>
+                <p className="total-value">{state.data.excluded_pending}</p>
+                <p className="total-note">
+                  Left out of the totals. <Link to="/review">Open the review queue</Link>
+                </p>
+              </div>
+            ) : null}
           </section>
 
           <section aria-labelledby="rows-heading">
-            <h2 id="rows-heading">Invoices</h2>
-            {state.data.items.length === 0 ? null : (
-              <div className="table-wrap">
-                <table>
+            <h2 id="rows-heading" className="visually-hidden">
+              Invoice rows
+            </h2>
+            {state.data.items.length === 0 ? (
+              <EmptyState title="No invoices match these filters">
+                Loosen a filter and apply again.
+              </EmptyState>
+            ) : (
+              <div className="panel table-panel">
+                <table className="stacking invoices">
                   <caption className="visually-hidden">Invoices matching the filters</caption>
                   <thead>
                     <tr>
@@ -147,7 +150,9 @@ export function InvoicesPage() {
                       <th scope="col">Vendor</th>
                       <th scope="col">Date</th>
                       <th scope="col">Due</th>
-                      <th scope="col">Total</th>
+                      <th scope="col" className="num">
+                        Total
+                      </th>
                       <th scope="col">Status</th>
                       <th scope="col">Document</th>
                     </tr>
@@ -155,21 +160,39 @@ export function InvoicesPage() {
                   <tbody>
                     {state.data.items.map((invoice) => (
                       <tr key={invoice.id}>
-                        <td>{invoice.invoice_number ?? "Not stated"}</td>
-                        <td>{invoice.vendor_name ?? "Not stated"}</td>
-                        <td>{formatDate(invoice.invoice_date)}</td>
-                        <td>{formatDate(invoice.due_date)}</td>
-                        <td>{formatMoney(invoice.total, invoice.currency)}</td>
-                        <td>
-                          <Tag value={invoice.status} tone={invoice.status === "approved" ? "good" : "warn"} />
+                        <th scope="row">
+                          <code>{invoice.invoice_number ?? "Not stated"}</code>
+                        </th>
+                        <td data-label="Vendor">{invoice.vendor_name ?? "Not stated"}</td>
+                        <td data-label="Date">{formatDate(invoice.invoice_date)}</td>
+                        <td data-label="Due" className={invoice.due_date ? undefined : "muted"}>
+                          {formatDate(invoice.due_date)}
                         </td>
-                        <td>
-                          <Link to={`/documents/${invoice.document_id}`}>Open document</Link>
+                        <td data-label="Total" className="num">
+                          {formatMoney(invoice.total, invoice.currency)}
+                        </td>
+                        <td data-label="Status">
+                          <Tag
+                            value={invoice.status}
+                            tone={invoice.status === "approved" ? "good" : "warn"}
+                          />
+                        </td>
+                        <td data-label="Document">
+                          <Link
+                            to={`/documents/${invoice.document_id}`}
+                            aria-label={`Open document for invoice ${invoice.invoice_number ?? invoice.id}`}
+                          >
+                            Open
+                          </Link>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                <p className="table-foot">
+                  Showing {state.data.items.length} {state.data.items.length === 1 ? "invoice" : "invoices"}
+                  {state.data.items.length === query.limit ? ", the row limit set above" : ""}
+                </p>
               </div>
             )}
           </section>

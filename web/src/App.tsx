@@ -1,6 +1,8 @@
-import { NavLink, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { useAdmin } from "./auth";
+import { LogoMark, PageHead } from "./components";
 import { AskPage } from "./pages/AskPage";
 import { DocumentPage } from "./pages/DocumentPage";
 import { InvoicesPage } from "./pages/InvoicesPage";
@@ -11,36 +13,43 @@ import { TraceDetailPage, TracesPage } from "./pages/TracesPage";
 import { UploadPage } from "./pages/UploadPage";
 
 const links = [
-  { to: "/", label: "Library" },
-  { to: "/ask", label: "Ask" },
-  { to: "/invoices", label: "Invoices" },
-  { to: "/review", label: "Review" },
-  { to: "/traces", label: "Traces" },
-  { to: "/upload", label: "Upload" },
+  { to: "/", label: "Ask", match: ["/"] },
+  { to: "/library", label: "Library", match: ["/library", "/documents"] },
+  { to: "/invoices", label: "Invoices", match: ["/invoices"] },
+  { to: "/review", label: "Review", match: ["/review"] },
+  { to: "/traces", label: "Traces", match: ["/traces"] },
+  { to: "/upload", label: "Upload", match: ["/upload"] },
 ];
 
 function Header() {
   const { signedIn } = useAdmin();
+  const { pathname } = useLocation();
+  const section = `/${pathname.split("/")[1] ?? ""}`;
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <p className="site-name">
-          <NavLink to="/">DocSense</NavLink>
-        </p>
-        <nav aria-label="Main">
-          <ul className="nav-list">
+        <Link to="/" className="site-name">
+          <LogoMark />
+          DocSense
+        </Link>
+        <nav aria-label="Main" className="site-nav">
+          <ul className="segmented">
             {links.map((link) => (
               <li key={link.to}>
-                <NavLink to={link.to} end={link.to === "/"}>
+                <Link to={link.to} aria-current={link.match.includes(section) ? "page" : undefined}>
                   {link.label}
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <p className="admin-state">
-          <NavLink to="/admin">{signedIn ? "Admin signed in" : "Admin sign-in"}</NavLink>
-        </p>
+        <Link
+          to="/admin"
+          className="admin-state"
+          aria-current={section === "/admin" ? "page" : undefined}
+        >
+          {signedIn ? <span className="tag tag-good">Admin signed in</span> : "Admin sign-in"}
+        </Link>
       </div>
     </header>
   );
@@ -48,14 +57,27 @@ function Header() {
 
 function NotFound() {
   return (
-    <section>
-      <h1>Page not found</h1>
+    <>
+      <PageHead title="Page not found">The address does not match a page.</PageHead>
       <p>
-        The address does not match a page. Use the navigation above to go to the library, questions,
-        invoices, review, traces or upload.
+        <Link to="/" className="button">
+          Ask a question
+        </Link>{" "}
+        <Link to="/library" className="button">
+          Open the library
+        </Link>
       </p>
-    </section>
+    </>
   );
+}
+
+/** A new page starts at the top. Scrolls this window only, never a page that frames it. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
 export function App() {
@@ -64,12 +86,14 @@ export function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <ScrollToTop />
       <Header />
       <main id="main" className="page">
         <Routes>
-          <Route path="/" element={<LibraryPage />} />
+          <Route path="/" element={<AskPage />} />
+          <Route path="/ask" element={<Navigate to="/" replace />} />
+          <Route path="/library" element={<LibraryPage />} />
           <Route path="/documents/:id" element={<DocumentPage />} />
-          <Route path="/ask" element={<AskPage />} />
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/traces" element={<TracesPage />} />

@@ -2,12 +2,16 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api";
-import { ErrorNotice, Field, Loading, Pager, Tag } from "../components";
+import { EmptyState, ErrorNotice, Field, Loading, PageHead, Pager, Tag } from "../components";
 import { humanize } from "../format";
 import { useAsync } from "../hooks";
 
 const PAGE_SIZE = 20;
 const DOC_TYPES = ["invoice", "menu", "policy", "sop", "other", "unknown"];
+
+export function typeLabel(type: string): string {
+  return type === "sop" ? "SOP" : humanize(type);
+}
 
 export function LibraryPage() {
   const [params, setParams] = useSearchParams();
@@ -17,7 +21,7 @@ export function LibraryPage() {
 
   const [draftQ, setDraftQ] = useState(q);
   const [draftType, setDraftType] = useState(docType);
-  const [state] = useAsync(
+  const [state, reload] = useAsync(
     () =>
       api.documents({
         doc_type: docType || undefined,
@@ -52,11 +56,10 @@ export function LibraryPage() {
 
   return (
     <>
-      <h1>Library</h1>
-      <p>
-        Browse the documents the assistant can read. Everything here is public demo data; uploads
-        and review actions need the admin token.
-      </p>
+      <PageHead title="Library">
+        Every document the assistant can read. It is all public demo data; uploads and review actions
+        need the admin token.
+      </PageHead>
 
       <form role="search" className="toolbar" onSubmit={applyFilters}>
         <Field id="doc-q" label="Search titles and text">
@@ -73,7 +76,7 @@ export function LibraryPage() {
             <option value="">All types</option>
             {DOC_TYPES.map((type) => (
               <option key={type} value={type}>
-                {humanize(type)}
+                {typeLabel(type)}
               </option>
             ))}
           </select>
@@ -82,50 +85,69 @@ export function LibraryPage() {
       </form>
 
       {state.status === "loading" ? <Loading label="Loading documents" /> : null}
-      {state.status === "error" ? <ErrorNotice message={state.message} /> : null}
-      {state.status === "ready" ? (
-        <>
-          <p className="status-line">{state.data.total} documents match</p>
-          <div className="table-wrap">
-            <table>
-              <caption className="visually-hidden">Documents, one row each</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Title</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Classified by</th>
-                  <th scope="col">Invoice</th>
-                  <th scope="col">Sections</th>
-                  <th scope="col">Flags</th>
+      {state.status === "error" ? <ErrorNotice message={state.message} onRetry={reload} /> : null}
+      {state.status === "ready" && state.data.items.length === 0 ? (
+        <EmptyState title="No documents match these filters">
+          <Link to="/library" onClick={() => (setDraftQ(""), setDraftType(""))}>
+            Clear the filters
+          </Link>{" "}
+          to see the whole library.
+        </EmptyState>
+      ) : null}
+      {state.status === "ready" && state.data.items.length > 0 ? (
+        <div className="panel table-panel">
+          <table className="stacking docs">
+            <caption className="visually-hidden">Documents, one row each</caption>
+            <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Type</th>
+                <th scope="col" className="optional">
+                  Classified by
+                </th>
+                <th scope="col">Invoice status</th>
+                <th scope="col" className="num optional">
+                  Sections
+                </th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.data.items.map((item) => (
+                <tr key={item.id}>
+                  <th scope="row">
+                    <Link to={`/documents/${item.id}`}>{item.title}</Link>
+                  </th>
+                  <td data-label="Type">{typeLabel(item.doc_type)}</td>
+                  <td data-label="Classified by" className="muted optional">
+                    {humanize(item.classification_source)}
+                  </td>
+                  <td data-label="Invoice" className={item.invoice_status ? undefined : "phone-hide"}>
+                    {item.invoice_status ? (
+                      <Tag
+                        value={item.invoice_status}
+                        tone={item.invoice_status === "approved" ? "good" : "warn"}
+                      />
+                    ) : (
+                      <span className="muted">Not an invoice</span>
+                    )}
+                  </td>
+                  <td data-label="Sections" className="num optional">
+                    {item.chunk_count}
+                  </td>
+                  <td data-label="Notes" className={item.injection_flagged ? undefined : "phone-hide"}>
+                    {item.injection_flagged ? (
+                      <Tag value="possible prompt injection" tone="bad" />
+                    ) : (
+                      <span className="muted">{item.is_synthetic ? "Synthetic sample" : "Uploaded"}</span>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {state.data.items.map((item) => (
-                  <tr key={item.id}>
-                    <th scope="row">
-                      <Link to={`/documents/${item.id}`}>{item.title}</Link>
-                    </th>
-                    <td>{humanize(item.doc_type)}</td>
-                    <td>{humanize(item.classification_source)}</td>
-                    <td>{item.invoice_status ? <Tag value={item.invoice_status} tone={item.invoice_status === "approved" ? "good" : "warn"} /> : "Not an invoice"}</td>
-                    <td>{item.chunk_count}</td>
-                    <td>
-                      {item.injection_flagged ? <Tag value="possible prompt injection" tone="warn" /> : null}
-                      {item.is_synthetic ? <Tag value="synthetic sample" /> : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {state.data.items.length === 0 ? <p>No documents match these filters.</p> : null}
-          <Pager
-            offset={offset}
-            limit={PAGE_SIZE}
-            total={state.data.total}
-            onChange={goToOffset}
-          />
-        </>
+              ))}
+            </tbody>
+          </table>
+          <Pager offset={offset} limit={PAGE_SIZE} total={state.data.total} onChange={goToOffset} />
+        </div>
       ) : null}
     </>
   );

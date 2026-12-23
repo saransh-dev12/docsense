@@ -21,7 +21,10 @@ export function formatMoney(amount: string | null, currency: string | null): str
   if (amount === null) {
     return "Not stated";
   }
-  return currency ? `${amount} ${currency}` : amount;
+  const grouped = amount.replace(/^(-?)(\d+)/, (_, sign: string, whole: string) => {
+    return sign + whole.replace(/\B(?=(\d{3})+$)/g, ",");
+  });
+  return currency ? `${grouped} ${currency}` : grouped;
 }
 
 export function formatPercent(value: number): string {
