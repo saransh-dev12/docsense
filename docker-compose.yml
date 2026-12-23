@@ -1,0 +1,72 @@
+# Local stack: PostgreSQL+pgvector, one-off migrate+seed, API, and the web app behind nginx.
+# Only the web service publishes a port (http://localhost:8080). The database is not exposed.
+# Required: ADMIN_TOKEN (set in the shell or in a .env file that is not committed).
+name: docsense
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://docsense:docsense@db:5432/docsense
+  LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  OPENROUTER_CHAT_MODEL: ${OPENROUTER_CHAT_MODEL:-google/gemini-3.1-flash-lite}
+  OPENROUTER_EMBEDDING_MODEL: ${OPENROUTER_EMBEDDING_MODEL:-google/gemini-embedding-001}
+  LLM_DAILY_CALL_CAP: ${LLM_DAILY_CALL_CAP:-500}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: docsense
+      POSTGRES_USER: docsense
+      POSTGRES_PASSWORD: docsense
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docsense -d docsense"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["sh", "-c", "alembic upgrade head && python -m docsense.cli seed --samples samples"]
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *app-env
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN before running docker compose}
+      TRUST_PROXY_HEADERS: "true"
+      CORS_ORIGINS: ""
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).status == 200 else 1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dbdata: {}

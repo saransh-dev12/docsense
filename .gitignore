@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Node / web
+web/node_modules/
+web/dist/
+
+# Generated evaluation output
+reports/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+.claude/

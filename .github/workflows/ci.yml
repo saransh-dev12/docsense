@@ -1,0 +1,118 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_eval:
+        description: "Run the live OpenRouter evaluation (uses the OPENROUTER_API_KEY secret, costs money)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PG_DB: docsense_test
+  PG_URL: postgresql+psycopg://docsense:docsense@localhost:5432/docsense_test
+
+jobs:
+  python:
+    name: lint, tests, fake evaluation
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: docsense_test
+          POSTGRES_USER: docsense
+          POSTGRES_PASSWORD: docsense
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docsense -d docsense_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: ${{ env.PG_URL }}
+      DATABASE_URL: ${{ env.PG_URL }}
+      # The evaluation truncates its database; it runs after pytest finishes, on the same disposable DB.
+      EVAL_DATABASE_URL: ${{ env.PG_URL }}
+      ADMIN_TOKEN: ci-admin-token-0123456789abcdef
+      LLM_PROVIDER: fake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.16"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Lint
+        run: make lint
+      - name: Migrate
+        run: uv run alembic upgrade head
+      - name: Test
+        run: make test
+      - name: Fake-provider evaluation (gated)
+        run: make eval
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-fake-report
+          path: reports/
+          if-no-files-found: ignore
+
+  web:
+    name: web typecheck and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  live-eval:
+    name: live evaluation (manual only)
+    if: github.event_name == 'workflow_dispatch' && inputs.live_eval
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: docsense_test
+          POSTGRES_USER: docsense
+          POSTGRES_PASSWORD: docsense
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docsense -d docsense_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      EVAL_DATABASE_URL: ${{ env.PG_URL }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      EVAL_CALL_CAP: "400"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.16"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: make eval-live
+      - name: Upload live evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-openrouter-report
+          path: reports/
+          if-no-files-found: ignore
