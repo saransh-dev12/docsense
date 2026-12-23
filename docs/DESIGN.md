@@ -211,7 +211,8 @@ Commands run in this repository, with their observed results:
 | `python scripts/e2e.py --base-url http://localhost:8080` | 15 of 15 checks passed through nginx and the API |
 
 The Vercel entrypoint was checked by importing `api/index.py` locally (it exposes a FastAPI `app`).
-No Vercel deployment was made.
+Deployed to Vercel with Neon Postgres; `scripts/e2e.py` passed 15 of 15 checks against
+https://docsense-sandy.vercel.app.
 
 ## 6. Deployment
 

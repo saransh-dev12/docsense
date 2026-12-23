@@ -6,6 +6,8 @@ that needs a person, and answers questions with citations to the text they came 
 
 The sample documents are synthetic and describe a fictional restaurant.
 
+**Live demo:** https://docsense-sandy.vercel.app (browse and ask without an account).
+
 > **Public demo data.** Anyone can read uploaded documents, extracted invoices and the review queue.
 > Upload synthetic data only.
 
