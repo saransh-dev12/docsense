@@ -95,6 +95,7 @@ export interface InvoiceTotals {
 
 export interface InvoiceQueryResponse {
   totals: InvoiceTotals[];
+  excluded_pending: number;
   items: InvoiceSummary[];
 }
 

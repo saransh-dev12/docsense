@@ -70,12 +70,12 @@ export function InvoicesPage() {
             <option value="pending_review">Pending review</option>
           </select>
         </Field>
-        <Field id="inv-currency" label="Currency code" hint="Three letters, for example USD">
+        <Field id="inv-currency" label="Currency code">
           <input
             id="inv-currency"
             value={currency}
             maxLength={3}
-            aria-describedby="inv-currency-hint"
+            placeholder="USD"
             onChange={(e) => setCurrency(e.target.value)}
           />
         </Field>
@@ -103,6 +103,11 @@ export function InvoicesPage() {
         <>
           <section aria-labelledby="totals-heading">
             <h2 id="totals-heading">Totals</h2>
+            {state.data.excluded_pending > 0 ? (
+              <p>
+                Totals leave out {state.data.excluded_pending} invoice(s) still awaiting review.
+              </p>
+            ) : null}
             {state.data.totals.length === 0 ? (
               <p>No invoices match these filters.</p>
             ) : (

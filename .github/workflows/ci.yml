@@ -14,10 +14,6 @@ on:
 permissions:
   contents: read
 
-env:
-  PG_DB: docsense_test
-  PG_URL: postgresql+psycopg://docsense:docsense@localhost:5432/docsense_test
-
 jobs:
   python:
     name: lint, tests, fake evaluation
@@ -35,10 +31,10 @@ jobs:
           --health-cmd "pg_isready -U docsense -d docsense_test"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      TEST_DATABASE_URL: ${{ env.PG_URL }}
-      DATABASE_URL: ${{ env.PG_URL }}
+      TEST_DATABASE_URL: postgresql+psycopg://docsense:docsense@localhost:5432/docsense_test
+      DATABASE_URL: postgresql+psycopg://docsense:docsense@localhost:5432/docsense_test
       # The evaluation truncates its database; it runs after pytest finishes, on the same disposable DB.
-      EVAL_DATABASE_URL: ${{ env.PG_URL }}
+      EVAL_DATABASE_URL: postgresql+psycopg://docsense:docsense@localhost:5432/docsense_test
       ADMIN_TOKEN: ci-admin-token-0123456789abcdef
       LLM_PROVIDER: fake
     steps:
@@ -98,7 +94,7 @@ jobs:
           --health-cmd "pg_isready -U docsense -d docsense_test"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      EVAL_DATABASE_URL: ${{ env.PG_URL }}
+      EVAL_DATABASE_URL: postgresql+psycopg://docsense:docsense@localhost:5432/docsense_test
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       EVAL_CALL_CAP: "400"
     steps:

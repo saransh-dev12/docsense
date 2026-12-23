@@ -54,8 +54,8 @@ export function LibraryPage() {
     <>
       <h1>Library</h1>
       <p>
-        Browse the documents the assistant can read. Questions and traces are public; uploads and
-        review actions need the admin token.
+        Browse the documents the assistant can read. Everything here is public demo data; uploads
+        and review actions need the admin token.
       </p>
 
       <form role="search" className="toolbar" onSubmit={applyFilters}>
