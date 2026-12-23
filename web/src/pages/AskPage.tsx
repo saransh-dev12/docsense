@@ -250,7 +250,7 @@ export function AskPage() {
         </label>
         <textarea
           id="question"
-          rows={working ? 1 : 2}
+          rows={2}
           maxLength={500}
           value={question}
           placeholder="Ask about a price, a procedure or a supplier"
