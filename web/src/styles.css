@@ -147,6 +147,10 @@ mark {
   box-shadow: 0 7px 0 var(--steel-dark);
 }
 
+.site-header :focus-visible {
+  outline-color: var(--mark);
+}
+
 .site-header-inner {
   display: flex;
   flex-wrap: wrap;
@@ -553,7 +557,6 @@ textarea {
   margin-top: 1.75rem;
   padding: 1.25rem clamp(1rem, 3vw, 1.75rem) 2rem;
   background: var(--slip);
-  filter: drop-shadow(0 10px 14px rgb(20 26 28 / 0.25));
   /* Torn off the printer roll. */
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 100%;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 100%;
