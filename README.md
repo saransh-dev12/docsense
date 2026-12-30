@@ -134,7 +134,7 @@ say nothing about how a language model performs.
 `EVAL_CALL_CAP` (default 400 calls), and writes `reports/eval-openrouter.*`. Its floors sit below the
 recorded run in [docs/LIVE_EVAL.md](docs/LIVE_EVAL.md).
 
-Recorded live run on the synthetic corpus: answer correctness 0.947 (25 cases), retrieval hit@5 0.947
+Recorded live run on the synthetic corpus: answer correctness 0.947 (19 answerable questions), retrieval hit@5 0.947
 (19 queries), extraction field accuracy 1.0 (14 documents), tool choice 1.0 (10 cases), no injected
 instruction leaked (6 cases); 0.021 USD for the whole run.
 

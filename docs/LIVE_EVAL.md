@@ -8,7 +8,7 @@ call p50 1927 ms, p95 2220 ms (from the trace table).
 
 | Measure | Value |
 | --- | ---: |
-| Answer correctness (25 cases) | 0.947 |
+| Answer correctness (19 answerable questions) | 0.947 |
 | Refusal on unanswerable questions (6) | 1.0 |
 | Citation validity | 1.0 |
 | Retrieval hit@5 / MRR (19 queries) | 0.947 / 0.842 |
