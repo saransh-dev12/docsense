@@ -155,8 +155,9 @@ Full list in [docs/DESIGN.md](docs/DESIGN.md#7-failure-modes) and
 
 ## Deploying (Vercel and Neon)
 
-The portfolio at https://saransh-pandey.vercel.app shows the web app in an iframe. `frame-ancestors` in
-`vercel.json` and `web/nginx.conf` allows that one origin and no other. The API's own responses keep
+The portfolio at https://saranshpandey.in shows the web app in an iframe. `frame-ancestors` in
+`vercel.json` and `web/nginx.conf` allows that origin, `https://www.saranshpandey.in` and the earlier
+`https://saransh-pandey.vercel.app`, and no other. The API's own responses keep
 `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
 
 The orchestrator performs the deployment; this repository only prepares it. The steps:
